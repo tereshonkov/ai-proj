@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowUp } from "lucide-react";
-import { useChat } from "@/components/widget/use-сhat";
+import { useChat } from "@/components/widget/use-chat";
 
 export function Chat() {
   const { messages, input, setInput, bottomRef, handleSubmit, handleKeyDown } = useChat();

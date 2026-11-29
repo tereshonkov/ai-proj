@@ -51,6 +51,7 @@ export function Chat() {
             className="m-2 shrink-0 rounded-full cursor-pointer"
             onClick={handleSubmit}
             disabled={!input.trim()}
+            aria-label="Отправить сообщение"
           >
             <ArrowUp />
           </Button>

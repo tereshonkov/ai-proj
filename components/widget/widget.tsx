@@ -4,7 +4,7 @@ import { Chat } from "@/components/widget/chat";
 
 export function Widget() {
   return (
-    <Card className="flex h-dvh w-full flex-col rounded-lg border border-border bg-background shadow-lg">
+    <Card className="flex h-full w-full flex-col rounded-lg border border-border bg-background shadow-lg">
       <CardHeader>
         <CardTitle className="text-lg font-semibold text-center">AI-помощник</CardTitle>
         <CardDescription className="text-sm text-muted-foreground text-center">

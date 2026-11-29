@@ -5,7 +5,7 @@ import { chatSchema } from "@/lib/validation/chat";
 /*
 1. Закрою роут на всякий случай
 2. Проверю Content-Type заголовок
-3. Прочитаю тело запроса
+3. Прочитаю тело запроса и сразу проверю на ошибку парсинга JSON что бы не кинуть в основной catch
 4. Валидирую данные через нашу схему валидации без выброса ошибки
 5. Если данные валидны, передаю сообщение нашей AI-функции
 6. Возвращаю результат
@@ -25,8 +25,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
     }
 
-    // Читаем тело запроса
-    const body: unknown = await req.json();
+    // Читаем тело запроса и сразу же обрабатываем возможную ошибку при парсинге JSON
+    let body: unknown;
+
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    }
 
     // Валидируем данные через нашу схему валидации без выброса ошибки
     const validation = chatSchema.safeParse(body);
@@ -38,8 +44,16 @@ export async function POST(req: Request) {
     // Получаем уже проверенные данные
     const { textInput } = validation.data;
 
-    // Передаём сообщение нашей AI-функции
-    const result = await getAIResponse(textInput);
+    // Передаём сообщение нашей AI-функции и обрабатываем возможные ошибки сервиса AI
+    let result: Awaited<ReturnType<typeof getAIResponse>>;
+
+    try {
+      result = await getAIResponse(textInput);
+    } catch (error) {
+      console.error("AI provider error:", error);
+
+      return NextResponse.json({ error: "AI service unavailable" }, { status: 503 });
+    }
 
     // Возвращаем результат
     return NextResponse.json(result, { status: 200 });

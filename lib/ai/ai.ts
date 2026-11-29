@@ -12,11 +12,8 @@ export async function getAIResponse(textInput: string) {
   const { text, usage } = await generateText({
     model: anthropic(modelClaude),
     prompt: textInput,
-    system: `
-      Ты — AI-консультант мебельной компании T-Mebel.
-      Отвечай языке котором к тебе обратились, кратко, вежливо и понятно.
-      Помогай посетителям с вопросами о шкафах и мебели.
-    `,
+    system:
+      "Ты — AI-консультант мебельной компании T-Mebel. Отвечай на языке, на котором к тебе обратились, кратко, вежливо и понятно. Помогай посетителям с вопросами о шкафах и мебели.",
     maxOutputTokens: 500,
   });
   return { text, usage };

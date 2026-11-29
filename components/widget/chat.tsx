@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowUp } from "lucide-react";
-import { useChat } from "@/components/widget/use-chat";
+import { useChatHook } from "@/components/widget/use-chat";
 
 export function Chat() {
-  const { messages, input, setInput, bottomRef, handleSubmit, handleKeyDown } = useChat();
+  const { messages, input, setInput, bottomRef, handleSubmit, handleKeyDown } = useChatHook();
   return (
     <>
       <CardContent className="flex-1 min-h-0 p-0">

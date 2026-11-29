@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { initialMessages } from "@/data/messages";
 
-export function useChat() {
+export function useChatHook() {
   const [messages, setMessages] = useState(initialMessages);
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);

@@ -1,0 +1,61 @@
+"use client";
+
+import { CardContent, CardFooter } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ArrowUp } from "lucide-react";
+import { useChat } from "@/components/widget/use-сhat";
+
+export function Chat() {
+  const { messages, input, setInput, bottomRef, handleSubmit, handleKeyDown } = useChat();
+  return (
+    <>
+      <CardContent className="flex-1 min-h-0 p-0">
+        <ScrollArea className="h-full w-full">
+          <div className="flex flex-col gap-4 p-4">
+            {messages.map((message) => (
+              <div
+                key={message.id}
+                className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
+              >
+                <div
+                  className={`max-w-[80%] rounded-lg px-4 py-3 text-sm whitespace-pre-wrap break-words ${
+                    message.role === "user"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-foreground"
+                  }`}
+                >
+                  {message.content}
+                </div>
+              </div>
+            ))}
+            <div ref={bottomRef} />
+          </div>
+        </ScrollArea>
+      </CardContent>
+
+      <CardFooter className="p-4">
+        <div className="flex w-full items-center rounded-xl border border-input bg-background shadow-sm">
+          <Textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Напишите сообщение..."
+            className="min-h-9 max-h-40 resize-none border-0 py-2 shadow-none focus-visible:ring-0"
+            rows={1}
+          />
+
+          <Button
+            size="icon"
+            className="m-2 shrink-0 rounded-full cursor-pointer"
+            onClick={handleSubmit}
+            disabled={!input.trim()}
+          >
+            <ArrowUp />
+          </Button>
+        </div>
+      </CardFooter>
+    </>
+  );
+}

@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Защита от злоупотребления: нормальный диалог до этого не доходит.
+// Не путать с aiConfig.maxMessages: это обрезка истории для модели.
+const MAX_HISTORY_MESSAGES = 100;
+
 const partsSchema = z.object({
   type: z.literal("text"),
   text: z.string().trim().min(1).max(2000),
@@ -14,7 +18,7 @@ const messageSchema = z.object({
 const messagesSchema = z.array(messageSchema);
 
 export const chatSchema = z.object({
-  messages: messagesSchema.max(20).min(1),
+  messages: messagesSchema.max(MAX_HISTORY_MESSAGES).min(1),
 });
 
 export type ChatInput = z.infer<typeof chatSchema>;

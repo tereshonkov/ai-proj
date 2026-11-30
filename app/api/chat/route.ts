@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { getAIResponse } from "@/lib/ai/ai";
+import { generateAiResponse } from "@/lib/ai/generate";
 import { chatSchema } from "@/lib/validation/chat";
+import { createUIMessageStreamResponse, toUIMessageStream } from "ai";
 
 /*
 1. Закрою роут на всякий случай
@@ -42,21 +43,33 @@ export async function POST(req: Request) {
     }
 
     // Получаем уже проверенные данные
-    const { textInput } = validation.data;
+    const { messages } = validation.data;
+    // Проверка на наличия истории с ролью user
+    const hasUserMessage = messages.some((el) => el.role === "user");
+    if (!hasUserMessage) {
+      console.warn("[Chat API] Request must contain at least one user message");
+
+      return NextResponse.json({ error: "Invalid request data" }, { status: 400 });
+    }
 
     // Передаём сообщение нашей AI-функции и обрабатываем возможные ошибки сервиса AI
-    let result: Awaited<ReturnType<typeof getAIResponse>>;
-
     try {
-      result = await getAIResponse(textInput);
+      const result = await generateAiResponse(messages);
+      // Возвращаем результат
+      return createUIMessageStreamResponse({
+        stream: toUIMessageStream({
+          stream: result.stream,
+          onError: (error) => {
+            console.error("[AI Stream Error]:", error);
+            return "Не удалось получить ответ. Попробуйте немного позже.";
+          },
+        }),
+      });
     } catch (error) {
       console.error("AI provider error:", error);
 
       return NextResponse.json({ error: "AI service unavailable" }, { status: 503 });
     }
-
-    // Возвращаем результат
-    return NextResponse.json(result, { status: 200 });
   } catch (error) {
     // Просто отправляем ошибку в консоль для отладки, не раскрывая детали пользователю
     console.error("Chat API error:", error);

@@ -8,7 +8,9 @@ import { ArrowUp } from "lucide-react";
 import { useChatHook } from "@/components/widget/use-chat";
 
 export function Chat() {
-  const { messages, input, setInput, bottomRef, handleSubmit, handleKeyDown } = useChatHook();
+  const { messages, input, setInput, bottomRef, handleSubmit, handleKeyDown, error, status } =
+    useChatHook();
+  const isBusy = status === "submitted" || status === "streaming";
   return (
     <>
       <CardContent className="flex-1 min-h-0 p-0">
@@ -26,10 +28,28 @@ export function Chat() {
                       : "bg-muted text-foreground"
                   }`}
                 >
-                  {message.content}
+                  {message.parts.map((part, index) => {
+                    if (part.type === "text") {
+                      return <span key={index}>{part.text}</span>;
+                    }
+
+                    return null;
+                  })}
                 </div>
               </div>
             ))}
+            {error && (
+              <p className="text-sm text-destructive">
+                Не удалось получить ответ. Попробуйте ещё раз.
+              </p>
+            )}
+            {status === "submitted" && (
+              <p className="text-sm text-muted-foreground">Отправляем сообщение...</p>
+            )}
+
+            {status === "streaming" && (
+              <p className="text-sm text-muted-foreground">AI печатает...</p>
+            )}
             <div ref={bottomRef} />
           </div>
         </ScrollArea>
@@ -44,13 +64,15 @@ export function Chat() {
             placeholder="Напишите сообщение..."
             className="min-h-9 max-h-40 resize-none border-0 py-2 shadow-none focus-visible:ring-0"
             rows={1}
+            aria-label="Напишите сообщение..."
+            disabled={isBusy}
           />
 
           <Button
             size="icon"
             className="m-2 shrink-0 rounded-full cursor-pointer"
             onClick={handleSubmit}
-            disabled={!input.trim()}
+            disabled={isBusy || !input.trim()}
             aria-label="Отправить сообщение"
           >
             <ArrowUp />

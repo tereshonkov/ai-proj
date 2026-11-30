@@ -1,5 +1,3 @@
-export type Message = {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-};
+import type { UIMessage } from "ai";
+
+export type Message = UIMessage;

@@ -1,8 +1,12 @@
 import { useState, useRef, useEffect } from "react";
 import { initialMessages } from "@/data/messages";
+import { useChat } from "@ai-sdk/react";
 
 export function useChatHook() {
-  const [messages, setMessages] = useState(initialMessages);
+  // const [messages, setMessages] = useState(initialMessages);
+  const { messages, sendMessage, status, error } = useChat({
+    messages: initialMessages,
+  });
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -17,13 +21,7 @@ export function useChatHook() {
 
     if (!content) return;
 
-    const newMessage = {
-      id: crypto.randomUUID(),
-      role: "user" as const,
-      content,
-    };
-
-    setMessages((prevMessages) => [...prevMessages, newMessage]);
+    sendMessage({ text: content });
 
     setInput("");
   }
@@ -41,5 +39,7 @@ export function useChatHook() {
     bottomRef,
     handleSubmit,
     handleKeyDown,
+    status,
+    error,
   };
 }

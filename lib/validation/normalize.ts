@@ -24,7 +24,7 @@ export function normalizeChatBody(body: unknown): unknown {
       return {
         ...message,
         parts: message.parts.filter(
-          (part) =>
+          (part: unknown) =>
             typeof part === "object" && part !== null && "type" in part && part.type === "text"
         ),
       };

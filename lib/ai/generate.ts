@@ -1,3 +1,4 @@
+import "server-only";
 import type { UIMessage } from "ai";
 import { streamText } from "ai";
 import { prepareContext } from "./context";

@@ -1,14 +1,17 @@
+import "server-only";
 import type { UIMessage, ModelMessage } from "ai";
 import { convertToModelMessages } from "ai";
+import { aiConfig } from "./config";
 
 export async function prepareContext(messages: UIMessage[]): Promise<{
   messages: ModelMessage[];
   wasTruncated: boolean;
 }> {
-  const MAX_MESSAGES = 20;
-  const lastMessages = messages.slice(-MAX_MESSAGES);
-  const converted = await convertToModelMessages(lastMessages);
-  const wasTruncated = messages.length > MAX_MESSAGES;
+  const lastMessages = messages.slice(-aiConfig.maxMessages);
+  const index = lastMessages.findIndex((el) => el.role === "user");
+  const result = index > 0 ? lastMessages.slice(index) : [...lastMessages];
+  const converted = await convertToModelMessages(result);
+  const wasTruncated = result.length < messages.length;
 
   return {
     messages: converted,

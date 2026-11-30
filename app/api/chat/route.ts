@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { generateAiResponse } from "@/lib/ai/generate";
 import { chatSchema } from "@/lib/validation/chat";
 import { createUIMessageStreamResponse, toUIMessageStream } from "ai";
+import { normalizeChatBody } from "@/lib/validation/normalize";
 
 /*
 1. Закрою роут на всякий случай
@@ -34,11 +35,13 @@ export async function POST(req: Request) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
-
+    // Функция нормализации рядом с валидацией
+    const normalizedBody = normalizeChatBody(body);
     // Валидируем данные через нашу схему валидации без выброса ошибки
-    const validation = chatSchema.safeParse(body);
+    const validation = chatSchema.safeParse(normalizedBody);
 
     if (!validation.success) {
+      console.warn("[Chat API] Validation failed:", validation.error.issues);
       return NextResponse.json({ error: "Invalid request data" }, { status: 400 });
     }
 

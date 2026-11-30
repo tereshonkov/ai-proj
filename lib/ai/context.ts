@@ -8,7 +8,10 @@ export async function prepareContext(messages: UIMessage[]): Promise<{
   wasTruncated: boolean;
 }> {
   const lastMessages = messages.slice(-aiConfig.maxMessages);
-  //find index element by role.user, if index -1 in route.ts important!
+  /**
+   * Ожидает историю, уже проверенную в /api/chat:
+   * роли только user и assistant, последнее сообщение от user.
+   */
   const index = lastMessages.findIndex((el) => el.role === "user");
   const result = index > 0 ? lastMessages.slice(index) : [...lastMessages];
   const converted = await convertToModelMessages(result);

@@ -64,7 +64,7 @@ export async function POST(req: Request) {
         new TransformStream({
           transform(chunk, controller) {
             // Не пересылаем клиенту служебные события провайдера (custom): в них модель, id и usage.
-            if (chunk.type === "custom" && chunk.kind === "anthropic.message_start") {
+            if (chunk.type === "custom") {
               return;
             }
             controller.enqueue(chunk);

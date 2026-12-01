@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_MESSAGE_LENGTH } from "../constants";
 
 // Защита от злоупотребления: нормальный диалог до этого не доходит.
 // Не путать с aiConfig.maxMessages: это обрезка истории для модели.
@@ -6,7 +7,7 @@ const MAX_HISTORY_MESSAGES = 100;
 
 const partsSchema = z.object({
   type: z.literal("text"),
-  text: z.string().trim().min(1).max(2000),
+  text: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
 });
 
 const messageSchema = z.object({

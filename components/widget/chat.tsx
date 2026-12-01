@@ -6,6 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowUp } from "lucide-react";
 import { useWidgetChat } from "@/components/widget/use-widget-chat";
+import { MAX_MESSAGE_LENGTH } from "@/lib/constants";
 
 export function Chat() {
   const {
@@ -73,6 +74,7 @@ export function Chat() {
             className="min-h-9 max-h-40 resize-none border-0 py-2 shadow-none focus-visible:ring-0"
             rows={1}
             aria-label="Сообщение"
+            maxLength={MAX_MESSAGE_LENGTH}
           />
 
           <Button

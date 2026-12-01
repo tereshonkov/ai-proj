@@ -30,5 +30,8 @@ export async function generateAiResponse(messages: UIMessage[]): Promise<StreamT
         console.warn("[AI] Conversation history truncated");
       }
     },
+    onError: ({ error }) => {
+      console.error("[AI] Stream error:", error);
+    },
   });
 }

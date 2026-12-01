@@ -16,14 +16,11 @@ type AiResult = Awaited<ReturnType<typeof generateAiResponse>>;
 
 export function createStreamResponseToClient(
   stream: AiResult["stream"],
-  errorMessage: string
+  errorCode: string
 ): Response {
   const uiStream = toUIMessageStream({
     stream,
-    onError: (error) => {
-      console.error("[AI Stream Error]:", error);
-      return errorMessage;
-    },
+    onError: () => errorCode,
   });
 
   const filteredStream = uiStream.pipeThrough(

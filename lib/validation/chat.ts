@@ -15,7 +15,9 @@ const messageSchema = z.object({
   parts: z.array(partsSchema).min(1),
 });
 
-const messagesSchema = z.array(messageSchema);
+const messagesSchema = z.array(messageSchema).refine((mess) => mess.at(-1)?.role === "user", {
+  message: "The last message must be from the user",
+});
 
 export const chatSchema = z.object({
   messages: messagesSchema.max(MAX_HISTORY_MESSAGES).min(1),

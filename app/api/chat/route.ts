@@ -47,13 +47,6 @@ export async function POST(req: Request) {
 
     // Получаем уже проверенные данные
     const { messages } = validation.data;
-    // Проверка на наличия истории с ролью user
-    const hasUserMessage = messages.some((el) => el.role === "user");
-    if (!hasUserMessage) {
-      console.warn("[Chat API] Request must contain at least one user message");
-
-      return NextResponse.json({ error: "Invalid request data" }, { status: 400 });
-    }
 
     // Передаём сообщение нашей AI-функции и обрабатываем возможные ошибки сервиса AI
     try {

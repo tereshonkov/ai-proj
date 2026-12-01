@@ -24,7 +24,7 @@ export function normalizeChatBody(body: unknown): unknown {
       }
 
       return {
-        // Копируем все свойства message, кроме parts, и фильтруем parts оставляя только текстовые части
+        // Копируем все свойства message, и фильтруем parts оставляя только текстовые части
         ...message,
         parts: message.parts.filter(
           (part: unknown) =>

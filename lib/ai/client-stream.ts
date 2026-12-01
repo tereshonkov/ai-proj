@@ -19,7 +19,7 @@ export function createStreamResponseToClient(
   errorMessage: string
 ): Response {
   const uiStream = toUIMessageStream({
-    stream: stream,
+    stream,
     onError: (error) => {
       console.error("[AI Stream Error]:", error);
       return errorMessage;

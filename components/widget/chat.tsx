@@ -8,9 +8,17 @@ import { ArrowUp } from "lucide-react";
 import { useWidgetChat } from "@/components/widget/use-widget-chat";
 
 export function Chat() {
-  const { messages, input, setInput, bottomRef, handleSubmit, handleKeyDown, error, status } =
-    useWidgetChat();
-  const isBusy = status === "submitted" || status === "streaming";
+  const {
+    messages,
+    input,
+    setInput,
+    bottomRef,
+    handleSubmit,
+    handleKeyDown,
+    error,
+    status,
+    isBusy,
+  } = useWidgetChat();
   return (
     <>
       <CardContent className="flex-1 min-h-0 p-0">
@@ -65,7 +73,6 @@ export function Chat() {
             className="min-h-9 max-h-40 resize-none border-0 py-2 shadow-none focus-visible:ring-0"
             rows={1}
             aria-label="Сообщение"
-            disabled={isBusy}
           />
 
           <Button

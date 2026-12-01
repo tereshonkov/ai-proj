@@ -14,7 +14,7 @@ export async function prepareContext(messages: UIMessage[]): Promise<{
   const index = lastMessages.findIndex((el) => el.role === "user");
   const result = index > 0 ? lastMessages.slice(index) : [...lastMessages];
   const converted = await convertToModelMessages(result);
-  const wasTruncated = result.length < messages.length;
+  const wasTruncated = messages.length > aiConfig.maxMessages;
 
   return {
     messages: converted,

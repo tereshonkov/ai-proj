@@ -8,6 +8,7 @@ export function useWidgetChat() {
   });
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const isBusy = status === "submitted" || status === "streaming";
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({
@@ -19,6 +20,8 @@ export function useWidgetChat() {
     const content = input.trim();
 
     if (!content) return;
+
+    if (isBusy) return;
 
     sendMessage({ text: content });
 
@@ -40,5 +43,6 @@ export function useWidgetChat() {
     handleKeyDown,
     status,
     error,
+    isBusy,
   };
 }

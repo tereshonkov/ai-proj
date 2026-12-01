@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MAX_MESSAGE_LENGTH } from "../constants";
+import { MAX_MESSAGE_LENGTH } from "@/lib/constants";
 
 // Защита от злоупотребления: нормальный диалог до этого не доходит.
 // Не путать с aiConfig.maxMessages: это обрезка истории для модели.

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { generateAiResponse } from "@/lib/ai/generate";
 import { chatSchema } from "@/lib/validation/chat";
-import { createUIMessageStreamResponse, toUIMessageStream } from "ai";
 import { normalizeChatBody } from "@/lib/validation/normalize";
+import { createStreamResponseToClient } from "@/lib/ai/client-stream";
 
 /*
 1. Закрою роут на всякий случай
@@ -13,6 +13,8 @@ import { normalizeChatBody } from "@/lib/validation/normalize";
 6. Возвращаю результат
 7. Если что-то пошло не так, просто отправляю ошибку в консоль для отладки, не раскрывая детали пользователю
 */
+// Текст для поситителя (временный)
+const STREAM_ERROR_MESSAGE = "Не удалось получить ответ. Попробуйте немного позже.";
 
 export async function POST(req: Request) {
   try {
@@ -51,30 +53,7 @@ export async function POST(req: Request) {
     // Передаём сообщение нашей AI-функции и обрабатываем возможные ошибки сервиса AI
     try {
       const result = await generateAiResponse(messages);
-      // Преобразуем и фильтруем поток (ReadableStream)
-      const uiStream = toUIMessageStream({
-        stream: result.stream,
-        onError: (error) => {
-          console.error("[AI Stream Error]:", error);
-          return "Не удалось получить ответ. Попробуйте немного позже.";
-        },
-      });
-      // Формируем HTTP Response
-      const filteredStream = uiStream.pipeThrough(
-        new TransformStream({
-          transform(chunk, controller) {
-            // Не пересылаем клиенту служебные события провайдера (custom): в них модель, id и usage.
-            if (chunk.type === "custom") {
-              return;
-            }
-            controller.enqueue(chunk);
-          },
-        })
-      );
-      // Возвращаем потоковый ответ (Response)
-      return createUIMessageStreamResponse({
-        stream: filteredStream,
-      });
+      return createStreamResponseToClient(result.stream, STREAM_ERROR_MESSAGE);
     } catch (error) {
       console.error("AI provider error:", error);
 

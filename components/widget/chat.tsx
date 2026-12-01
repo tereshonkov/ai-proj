@@ -5,11 +5,11 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowUp } from "lucide-react";
-import { useChatHook } from "@/components/widget/use-chat";
+import { useWidgetChat } from "@/components/widget/use-widget-chat";
 
 export function Chat() {
   const { messages, input, setInput, bottomRef, handleSubmit, handleKeyDown, error, status } =
-    useChatHook();
+    useWidgetChat();
   const isBusy = status === "submitted" || status === "streaming";
   return (
     <>
@@ -64,7 +64,7 @@ export function Chat() {
             placeholder="Напишите сообщение..."
             className="min-h-9 max-h-40 resize-none border-0 py-2 shadow-none focus-visible:ring-0"
             rows={1}
-            aria-label="Напишите сообщение..."
+            aria-label="Сообщение"
             disabled={isBusy}
           />
 

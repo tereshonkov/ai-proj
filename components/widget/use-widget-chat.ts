@@ -2,8 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { initialMessages } from "@/data/messages";
 import { useChat } from "@ai-sdk/react";
 
-export function useChatHook() {
-  // const [messages, setMessages] = useState(initialMessages);
+export function useWidgetChat() {
   const { messages, sendMessage, status, error } = useChat({
     messages: initialMessages,
   });

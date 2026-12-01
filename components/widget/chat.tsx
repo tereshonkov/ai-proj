@@ -48,7 +48,7 @@ export function Chat() {
             ))}
             {error && (
               <p className="text-sm text-destructive">
-                Не удалось получить ответ. Попробуйте ещё раз.
+                Не удалось получить ответ. Попробуйте немного позже.
               </p>
             )}
             {status === "submitted" && (

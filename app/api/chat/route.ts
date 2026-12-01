@@ -50,15 +50,10 @@ export async function POST(req: Request) {
     // Получаем уже проверенные данные
     const { messages } = validation.data;
 
-    // Передаём сообщение нашей AI-функции и обрабатываем возможные ошибки сервиса AI
-    try {
-      const result = await generateAiResponse(messages);
-      return createStreamResponseToClient(result.stream, STREAM_ERROR_MESSAGE);
-    } catch (error) {
-      console.error("AI provider error:", error);
+    // Передаём сообщение нашей AI-функции
+    const result = await generateAiResponse(messages);
 
-      return NextResponse.json({ error: "AI service unavailable" }, { status: 503 });
-    }
+    return createStreamResponseToClient(result.stream, STREAM_ERROR_MESSAGE);
   } catch (error) {
     // Просто отправляем ошибку в консоль для отладки, не раскрывая детали пользователю
     console.error("Chat API error:", error);

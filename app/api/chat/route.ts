@@ -51,15 +51,29 @@ export async function POST(req: Request) {
     // Передаём сообщение нашей AI-функции и обрабатываем возможные ошибки сервиса AI
     try {
       const result = await generateAiResponse(messages);
-      // Возвращаем результат
-      return createUIMessageStreamResponse({
-        stream: toUIMessageStream({
-          stream: result.stream,
-          onError: (error) => {
-            console.error("[AI Stream Error]:", error);
-            return "Не удалось получить ответ. Попробуйте немного позже.";
+      // Преобразуем и фильтруем поток (ReadableStream)
+      const uiStream = toUIMessageStream({
+        stream: result.stream,
+        onError: (error) => {
+          console.error("[AI Stream Error]:", error);
+          return "Не удалось получить ответ. Попробуйте немного позже.";
+        },
+      });
+      // Формируем HTTP Response
+      const filteredStream = uiStream.pipeThrough(
+        new TransformStream({
+          transform(chunk, controller) {
+            // Фильтруем служебные части AI SDK, оставляя только текстовые части
+            if (chunk.type === "custom" && chunk.kind === "anthropic.message_start") {
+              return; // Пропускаем служебные части
+            }
+            controller.enqueue(chunk);
           },
-        }),
+        })
+      );
+      // Возвращаем потоковый ответ (Response)
+      return createUIMessageStreamResponse({
+        stream: filteredStream,
       });
     } catch (error) {
       console.error("AI provider error:", error);

@@ -63,9 +63,9 @@ export async function POST(req: Request) {
       const filteredStream = uiStream.pipeThrough(
         new TransformStream({
           transform(chunk, controller) {
-            // Фильтруем служебные части AI SDK, оставляя только текстовые части
+            // Не пересылаем клиенту служебные события провайдера (custom): в них модель, id и usage.
             if (chunk.type === "custom" && chunk.kind === "anthropic.message_start") {
-              return; // Пропускаем служебные части
+              return;
             }
             controller.enqueue(chunk);
           },

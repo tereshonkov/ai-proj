@@ -16,6 +16,23 @@ const eslintConfig = defineConfig([
           caughtErrorsIgnorePattern: "^_",
         },
       ],
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@/lib/supabase/admin",
+              message: "Use supabaseAdmin only inside lib/db.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ["lib/db/**"],
+    rules: {
+      "no-restricted-imports": "off",
     },
   },
   // Override default ignores of eslint-config-next.

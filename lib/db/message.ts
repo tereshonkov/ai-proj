@@ -1,6 +1,7 @@
 import "server-only";
 import type { Tables } from "@/types/database";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getConversation } from "./conversation";
 
 export async function getConversationMessages(
   botId: string,
@@ -46,24 +47,4 @@ export async function saveMessage(
   if (error) {
     throw new Error(`Failed to save message to conversation ${conversationId}`, { cause: error });
   }
-}
-
-async function getConversation(
-  botId: string,
-  conversationId: string
-): Promise<Tables<"conversations"> | null> {
-  const { data, error } = await supabaseAdmin
-    .from("conversations")
-    .select("*")
-    .eq("id", conversationId)
-    .eq("bot_id", botId)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error(`Failed to fetch conversation ${conversationId} for bot ${botId}`, {
-      cause: error,
-    });
-  }
-
-  return data;
 }

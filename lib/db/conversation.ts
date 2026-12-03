@@ -1,11 +1,20 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Tables } from "@/types/database";
+import { generateVisitorToken, hashVisitorToken } from "@/lib/crypto/token";
 
-export async function createConversation(botId: string): Promise<string> {
+type CreateConversationResult = {
+  conversationId: string;
+  visitorToken: string;
+};
+
+export async function createConversation(botId: string): Promise<CreateConversationResult> {
+  const visitorToken = generateVisitorToken();
+  const visitorTokenHash = hashVisitorToken(visitorToken);
+
   const { data, error } = await supabaseAdmin
     .from("conversations")
-    .insert({ bot_id: botId })
+    .insert({ bot_id: botId, visitor_token_hash: visitorTokenHash })
     .select("id")
     .single();
   if (error) {
@@ -13,7 +22,7 @@ export async function createConversation(botId: string): Promise<string> {
       cause: error,
     });
   }
-  return data.id;
+  return { conversationId: data.id, visitorToken };
 }
 
 export async function getConversation(
@@ -34,4 +43,25 @@ export async function getConversation(
   }
 
   return data;
+}
+
+export async function verifyVisitorToken(
+  conversationId: string,
+  visitorToken: string
+): Promise<boolean> {
+  const visitorTokenHash = hashVisitorToken(visitorToken);
+  const { data, error } = await supabaseAdmin
+    .from("conversations")
+    .select("id")
+    .eq("id", conversationId)
+    .eq("visitor_token_hash", visitorTokenHash)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Failed to verify visitor token for conversation ${conversationId}`, {
+      cause: error,
+    });
+  }
+
+  return data !== null;
 }

@@ -8,7 +8,7 @@ export async function checkSupabaseHealth(): Promise<{
 }> {
   const { status, success, error } = await supabaseAdmin.getOpenApiSpec();
   if (!success) {
-    console.error("Supabase health check failed: 503 Service Unavailable", {
+    console.error("Supabase health check failed", {
       status,
       success,
       error,

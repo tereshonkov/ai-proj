@@ -47,7 +47,8 @@ export async function getConversation(
 
 export async function verifyVisitorToken(
   conversationId: string,
-  visitorToken: string
+  visitorToken: string,
+  botId: string
 ): Promise<boolean> {
   const visitorTokenHash = hashVisitorToken(visitorToken);
   const { data, error } = await supabaseAdmin
@@ -55,6 +56,7 @@ export async function verifyVisitorToken(
     .select("id")
     .eq("id", conversationId)
     .eq("visitor_token_hash", visitorTokenHash)
+    .eq("bot_id", botId)
     .maybeSingle();
 
   if (error) {

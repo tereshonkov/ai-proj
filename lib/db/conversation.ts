@@ -1,6 +1,6 @@
 import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { Tables } from "@/types/database";
+import type { Tables } from "@/types/database";
 
 export async function createConversation(botId: string): Promise<string> {
   const { data, error } = await supabaseAdmin

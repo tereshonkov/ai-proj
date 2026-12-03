@@ -1,7 +1,7 @@
 import "server-only";
 import type { Tables } from "@/types/database";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { getConversation } from "./conversation";
+import { getConversation } from "@/lib/db/conversation";
 
 export async function getConversationMessages(
   botId: string,

@@ -1,16 +1,11 @@
 import { NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase/admin";
+import { checkSupabaseHealth } from "@/lib/db/health";
 
 export async function GET() {
   try {
-    const { status, success, error } = await supabaseAdmin.getOpenApiSpec();
+    const { success } = await checkSupabaseHealth();
 
     if (!success) {
-      console.error("Supabase health check failed: 503 Service Unavailable", {
-        status,
-        success,
-        error,
-      });
       return NextResponse.json(
         {
           time: new Date().toISOString(),

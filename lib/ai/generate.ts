@@ -1,14 +1,17 @@
 import "server-only";
-import type { UIMessage } from "ai";
+import type { ModelMessage } from "ai";
 import { streamText } from "ai";
-import { prepareContext } from "./context";
-import { aiConfig } from "./config";
+import { prepareContext } from "@/lib/ai/context";
+import { aiConfig } from "@/lib/ai/config";
 
 type StreamTextResultType = ReturnType<typeof streamText>;
 
-export async function generateAiResponse(messages: UIMessage[]): Promise<StreamTextResultType> {
-  const { model, maxOutputTokens, providerOptions, instructions } = aiConfig;
-  const prepared = await prepareContext(messages);
+export function generateAiResponse(
+  messages: ModelMessage[],
+  instructions: string
+): StreamTextResultType {
+  const { model, maxOutputTokens, providerOptions } = aiConfig;
+  const prepared = prepareContext(messages);
   return streamText({
     model,
     messages: prepared.messages,

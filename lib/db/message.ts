@@ -3,10 +3,18 @@ import type { Tables } from "@/types/database";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getConversation } from "@/lib/db/conversation";
 
+type StoredMessage = Omit<Tables<"messages">, "role"> & {
+  role: "user" | "assistant";
+};
+
+function isValidMessage(el: Tables<"messages">): el is StoredMessage {
+  return el.role === "user" || el.role === "assistant";
+}
+
 export async function getConversationMessages(
   botId: string,
   conversationId: string
-): Promise<Tables<"messages">[] | null> {
+): Promise<StoredMessage[] | null> {
   const conv = await getConversation(botId, conversationId);
 
   if (conv === null) {
@@ -23,6 +31,10 @@ export async function getConversationMessages(
     throw new Error(`Failed to fetch messages for conversation ${conversationId}`, {
       cause: error,
     });
+  }
+
+  if (!data.every(isValidMessage)) {
+    throw new Error("Invalid message role in database");
   }
 
   return data;

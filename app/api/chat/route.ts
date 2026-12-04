@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import { generateAiResponse } from "@/lib/ai/generate";
 import { chatSchema } from "@/lib/validation/chat";
-import { normalizeChatBody } from "@/lib/validation/normalize";
 import { createStreamResponseToClient } from "@/lib/ai/client-stream";
+import { getBot } from "@/lib/db/bot";
+import { verifyVisitorToken, createConversation } from "@/lib/db/conversation";
+import { getConversationMessages, saveMessage } from "@/lib/db/message";
+import type { ModelMessage } from "ai";
 
 /**
  * Чат виджета: принимает историю диалога и отвечает потоком от модели.
@@ -33,7 +36,6 @@ export async function POST(req: Request) {
     if (!contentType?.includes("application/json")) {
       return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
     }
-
     // Читаем тело запроса и сразу же обрабатываем возможную ошибку при парсинге JSON
     let body: unknown;
 
@@ -42,10 +44,8 @@ export async function POST(req: Request) {
     } catch {
       return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
     }
-    // Функция нормализации рядом с валидацией
-    const normalizedBody = normalizeChatBody(body);
     // Валидируем данные через нашу схему валидации без выброса ошибки
-    const validation = chatSchema.safeParse(normalizedBody);
+    const validation = chatSchema.safeParse(body);
 
     if (!validation.success) {
       console.warn("[Chat API] Validation failed:", validation.error.issues);
@@ -53,12 +53,59 @@ export async function POST(req: Request) {
     }
 
     // Получаем уже проверенные данные
-    const { messages } = validation.data;
+    const { botId, conversationId, message } = validation.data;
+
+    const bot = await getBot(botId);
+    if (!bot) {
+      return NextResponse.json({ error: "Bot not found" }, { status: 404 });
+    }
+
+    const token = req.headers.get("x-visitor-token");
+    let activeConversationId: string;
+    let newVisitorToken: string | undefined;
+
+    if (conversationId) {
+      if (!token) {
+        return NextResponse.json({ error: "Missing visitor token" }, { status: 400 });
+      }
+
+      const isValidToken = await verifyVisitorToken(botId, conversationId, token);
+
+      if (!isValidToken) {
+        return NextResponse.json({ error: "Not found" }, { status: 404 });
+      }
+
+      activeConversationId = conversationId;
+    } else {
+      const { conversationId: createdConversationId, visitorToken } =
+        await createConversation(botId);
+
+      activeConversationId = createdConversationId;
+      newVisitorToken = visitorToken;
+    }
+
+    const historyMessages = await getConversationMessages(botId, activeConversationId);
+    if (historyMessages === null) {
+      throw new Error(`Conversation ${activeConversationId} not found for bot ${botId}`);
+    }
+
+    await saveMessage(botId, activeConversationId, "user", message);
+
+    const messages: ModelMessage[] = [
+      ...historyMessages.map((el) => ({ role: el.role, content: el.content })),
+      { role: "user", content: message },
+    ];
 
     // Передаём сообщение нашей AI-функции
-    const result = await generateAiResponse(messages);
+    const result = generateAiResponse(messages, bot.instructions);
 
-    return createStreamResponseToClient(result.stream, STREAM_ERROR_CODE);
+    return createStreamResponseToClient(
+      result.stream,
+      STREAM_ERROR_CODE,
+      newVisitorToken
+        ? { visitorToken: newVisitorToken, conversationId: activeConversationId }
+        : undefined
+    );
   } catch (error) {
     // Просто отправляем ошибку в консоль для отладки, не раскрывая детали пользователю
     console.error("Chat API error:", error);

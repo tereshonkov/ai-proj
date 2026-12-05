@@ -8,7 +8,8 @@ type StreamTextResultType = ReturnType<typeof streamText>;
 
 export function generateAiResponse(
   messages: ModelMessage[],
-  instructions: string
+  instructions: string,
+  handleFinish: (text: string) => Promise<void>
 ): StreamTextResultType {
   const { model, maxOutputTokens, providerOptions } = aiConfig;
   const prepared = prepareContext(messages);
@@ -35,6 +36,13 @@ export function generateAiResponse(
     },
     onError: ({ error }) => {
       console.error("[AI] Stream error:", error);
+    },
+    onFinish: async ({ text }) => {
+      try {
+        await handleFinish(text);
+      } catch (error) {
+        console.error("[AI] Failed to save assistant message:", error);
+      }
     },
   });
 }

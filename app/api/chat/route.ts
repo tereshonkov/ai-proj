@@ -60,10 +60,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Bot not found" }, { status: 404 });
     }
 
+    // Получаем токен
     const token = req.headers.get("x-visitor-token");
     let activeConversationId: string;
     let newVisitorToken: string | undefined;
 
+    // Если conversationId передан, проверяем токен и существование беседы
     if (conversationId) {
       if (!token) {
         return NextResponse.json({ error: "Missing visitor token" }, { status: 400 });
@@ -84,21 +86,33 @@ export async function POST(req: Request) {
       newVisitorToken = visitorToken;
     }
 
+    // Получаем историю сообщений для текущей беседы
     const historyMessages = await getConversationMessages(botId, activeConversationId);
     if (historyMessages === null) {
       throw new Error(`Conversation ${activeConversationId} not found for bot ${botId}`);
     }
 
+    // Сохраняем сообщение пользователя в базу данных
     await saveMessage(botId, activeConversationId, "user", message);
 
+    // Формируем массив сообщений для модели, включая историю и текущее сообщение
     const messages: ModelMessage[] = [
       ...historyMessages.map((el) => ({ role: el.role, content: el.content })),
       { role: "user", content: message },
     ];
 
-    // Передаём сообщение нашей AI-функции
-    const result = generateAiResponse(messages, bot.instructions);
+    const handleFinish = async (text: string) => {
+      await saveMessage(botId, activeConversationId, "assistant", text);
+    };
 
+    // Передаём сообщение и инструкции нашей AI-функции
+    const result = generateAiResponse(messages, bot.instructions, handleFinish);
+
+    result.consumeStream().then((error) => {
+      console.error("[Chat API] Stream consumption error:", error);
+    });
+
+    // Возвращаем поток ответа клиенту, включая новый токен и ID беседы, если они были созданы
     return createStreamResponseToClient(
       result.stream,
       STREAM_ERROR_CODE,

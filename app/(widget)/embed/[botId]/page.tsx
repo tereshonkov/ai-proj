@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 
 export default async function Embed({ params }: { params: Promise<{ botId: string }> }) {
   const { botId } = await params;
-  const schema = z.uuid().safeParse(botId);
-  if (!schema.success) {
+  const parsed = z.uuid().safeParse(botId);
+  if (!parsed.success) {
     notFound();
   }
   return (

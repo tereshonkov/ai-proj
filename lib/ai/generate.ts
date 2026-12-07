@@ -19,30 +19,30 @@ export function generateAiResponse(
     instructions,
     maxOutputTokens,
     providerOptions,
-    onEnd: (result) => {
+    onEnd: ({ text, finishReason, usage }) => {
       const logs = {
-        finishReason: result.finishReason,
-        outputTokens: result.usage.outputTokens,
-        inputTokens: result.usage.inputTokens,
-        totalTokens: result.usage.totalTokens,
+        finishReason,
+        outputTokens: usage.outputTokens,
+        inputTokens: usage.inputTokens,
+        totalTokens: usage.totalTokens,
       };
-      if (result.finishReason === "length") {
+      if (finishReason === "length") {
         console.warn("[AI] Response truncated", logs);
       }
       console.log("[AI] Response finished", logs);
       if (prepared.wasTruncated) {
         console.warn("[AI] Conversation history truncated");
       }
+      if (text) {
+        try {
+          handleFinish(text);
+        } catch (error) {
+          console.error("[AI] Failed to save assistant message:", error);
+        }
+      }
     },
     onError: ({ error }) => {
       console.error("[AI] Stream error:", error);
-    },
-    onFinish: async ({ text }) => {
-      try {
-        await handleFinish(text);
-      } catch (error) {
-        console.error("[AI] Failed to save assistant message:", error);
-      }
     },
   });
 }

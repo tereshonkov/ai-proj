@@ -2,7 +2,7 @@ import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/ca
 import { Separator } from "@/components/ui/separator";
 import { Chat } from "@/components/widget/chat";
 
-export function Widget() {
+export function Widget({ botId }: { botId: string }) {
   return (
     <Card className="flex h-full w-full flex-col rounded-lg border border-border bg-background shadow-lg">
       <CardHeader>
@@ -12,7 +12,7 @@ export function Widget() {
         </CardDescription>
       </CardHeader>
       <Separator />
-      <Chat />
+      <Chat botId={botId} />
     </Card>
   );
 }

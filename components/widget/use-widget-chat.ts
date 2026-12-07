@@ -1,10 +1,40 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { initialMessages } from "@/data/messages";
 import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
 
-export function useWidgetChat() {
+export function useWidgetChat({ botId }: { botId: string }) {
+  const transport = useMemo(() => {
+    return new DefaultChatTransport({
+      api: "/api/chat",
+      prepareSendMessagesRequest: ({ messages }) => {
+        const lastMessage = messages.at(-1);
+        let messageText;
+        if (lastMessage?.role === "user") {
+          messageText = lastMessage.parts
+            .filter((el) => el.type === "text")
+            .map((el) => el.text)
+            .join("");
+        }
+        if (!messageText) {
+          throw new Error("Last message must be a non-empty user message");
+        }
+        return {
+          // headers: {
+          //   "x-visitor-token": "some-token",
+          // },
+          body: {
+            botId,
+            // conversationId: "some-id",
+            message: messageText,
+          },
+        };
+      },
+    });
+  }, [botId]);
   const { messages, sendMessage, status, error } = useChat({
     messages: initialMessages,
+    transport,
   });
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);

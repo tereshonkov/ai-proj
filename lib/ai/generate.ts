@@ -19,7 +19,7 @@ export function generateAiResponse(
     instructions,
     maxOutputTokens,
     providerOptions,
-    onEnd: ({ text, finishReason, usage }) => {
+    onEnd: async ({ text, finishReason, usage }) => {
       const logs = {
         finishReason,
         outputTokens: usage.outputTokens,
@@ -33,9 +33,9 @@ export function generateAiResponse(
       if (prepared.wasTruncated) {
         console.warn("[AI] Conversation history truncated");
       }
-      if (text) {
+      if (text.trim()) {
         try {
-          handleFinish(text);
+          await handleFinish(text);
         } catch (error) {
           console.error("[AI] Failed to save assistant message:", error);
         }

@@ -6,3 +6,8 @@ export type ChatMetadata = {
   visitorToken: string;
   conversationId: string;
 };
+
+export type WidgetMessageMetadata = {
+  conversationId: string;
+  visitorToken: string;
+};

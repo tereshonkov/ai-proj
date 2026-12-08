@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-import { initialMessages } from "@/data/messages";
+// import { initialMessages } from "@/data/messages";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, UIMessage } from "ai";
 import type { WidgetMessageMetadata } from "@/types/chat";
@@ -7,7 +7,19 @@ import { readSession, saveSession, clearSession } from "@/lib/widget/session";
 import { getApiErrorCode } from "@/lib/errors/get-error";
 import { ERROR_CODES } from "@/lib/errors/error-codes";
 
-export function useWidgetChat({ botId }: { botId: string }) {
+export function useWidgetChat({ botId, greeting }: { botId: string; greeting: string }) {
+  const initialMessages = useMemo(
+    () =>
+      [
+        {
+          id: "1",
+          role: "assistant",
+          parts: [{ type: "text", text: greeting }],
+        },
+      ] satisfies UIMessage<WidgetMessageMetadata>[],
+    [greeting]
+  );
+
   const transport = useMemo(() => {
     return new DefaultChatTransport({
       api: "/api/chat",
@@ -65,7 +77,7 @@ export function useWidgetChat({ botId }: { botId: string }) {
       setMessages(initialMessages);
       clearError();
     }
-  }, [error, botId, setMessages, clearError]);
+  }, [error, botId, setMessages, clearError, initialMessages]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({

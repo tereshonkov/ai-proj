@@ -8,7 +8,7 @@ import { ArrowUp } from "lucide-react";
 import { useWidgetChat } from "@/components/widget/use-widget-chat";
 import { MAX_MESSAGE_LENGTH } from "@/lib/constants";
 
-export function Chat({ botId }: { botId: string }) {
+export function Chat({ botId, greeting }: { botId: string; greeting: string }) {
   const {
     messages,
     input,
@@ -19,7 +19,7 @@ export function Chat({ botId }: { botId: string }) {
     error,
     status,
     isBusy,
-  } = useWidgetChat({ botId });
+  } = useWidgetChat({ botId, greeting });
   return (
     <>
       <CardContent className="flex-1 min-h-0 p-0">

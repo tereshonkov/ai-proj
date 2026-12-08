@@ -11,7 +11,7 @@ export default async function Embed({ params }: { params: Promise<{ botId: strin
   }
   const bot = await getBot(botId);
   if (bot === null) {
-    console.error("Greeting not found! test error!");
+    console.warn(`[Embed] Bot ${botId} not found`);
     notFound();
   }
   return (

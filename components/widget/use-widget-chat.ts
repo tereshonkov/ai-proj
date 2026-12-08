@@ -3,7 +3,9 @@ import { initialMessages } from "@/data/messages";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, UIMessage } from "ai";
 import type { WidgetMessageMetadata } from "@/types/chat";
-import { readSession, saveSession } from "@/lib/widget/session";
+import { readSession, saveSession, clearSession } from "@/lib/widget/session";
+import { getApiErrorCode } from "@/lib/errors/get-error";
+import { ERROR_CODES } from "@/lib/errors/error-codes";
 
 export function useWidgetChat({ botId }: { botId: string }) {
   const transport = useMemo(() => {
@@ -44,6 +46,12 @@ export function useWidgetChat({ botId }: { botId: string }) {
       const metadata = message.metadata;
       if (metadata) {
         saveSession(botId, metadata);
+      }
+    },
+    onError: (error) => {
+      const code = getApiErrorCode(error);
+      if (code === ERROR_CODES.INVALID_SESSION) {
+        clearSession(botId);
       }
     },
   });

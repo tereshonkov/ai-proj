@@ -6,7 +6,7 @@ import { getBot } from "@/lib/db/bot";
 import { verifyVisitorToken, createConversation } from "@/lib/db/conversation";
 import { getConversationMessages, saveMessage } from "@/lib/db/message";
 import type { ModelMessage } from "ai";
-
+import { ERROR_CODES } from "@/lib/errors/error-codes";
 /**
  * POST /api/chat
  *
@@ -44,19 +44,27 @@ import type { ModelMessage } from "ai";
  * что сообщение ассистента успешно сохранено в БД.
  *
  */
-const STREAM_ERROR_CODE = "stream_error";
 
 export async function POST(req: Request) {
   try {
     // На всякий случай, вдруг я тупану где то что бы роут был закрыт в продакшине
     if (process.env.VERCEL_ENV === "production") {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return NextResponse.json(
+        { code: ERROR_CODES.NOT_FOUND, error: "Not found" },
+        { status: 404 }
+      );
     }
     // Проверка Content-Type заголовка
     const contentType = req.headers.get("content-type");
 
     if (!contentType?.includes("application/json")) {
-      return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
+      return NextResponse.json(
+        {
+          code: ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
+          error: "Content-Type must be application/json",
+        },
+        { status: 415 }
+      );
     }
     // Читаем тело запроса и сразу же обрабатываем возможную ошибку при парсинге JSON
     let body: unknown;
@@ -64,14 +72,20 @@ export async function POST(req: Request) {
     try {
       body = await req.json();
     } catch {
-      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+      return NextResponse.json(
+        { code: ERROR_CODES.INVALID_JSON, error: "Invalid JSON" },
+        { status: 400 }
+      );
     }
     // Валидируем данные через нашу схему валидации без выброса ошибки
     const validation = chatSchema.safeParse(body);
 
     if (!validation.success) {
       console.warn("[Chat API] Validation failed:", validation.error.issues);
-      return NextResponse.json({ error: "Invalid request data" }, { status: 400 });
+      return NextResponse.json(
+        { code: ERROR_CODES.VALIDATION_ERROR, error: "Invalid request data" },
+        { status: 400 }
+      );
     }
 
     // Получаем уже проверенные данные
@@ -79,7 +93,10 @@ export async function POST(req: Request) {
 
     const bot = await getBot(botId);
     if (!bot) {
-      return NextResponse.json({ error: "Bot not found" }, { status: 404 });
+      return NextResponse.json(
+        { code: ERROR_CODES.BOT_NOT_FOUND, error: "Bot not found" },
+        { status: 404 }
+      );
     }
 
     // Получаем токен
@@ -90,13 +107,19 @@ export async function POST(req: Request) {
     // Если conversationId передан, проверяем токен и существование беседы
     if (conversationId) {
       if (!token) {
-        return NextResponse.json({ error: "Missing visitor token" }, { status: 400 });
+        return NextResponse.json(
+          { code: ERROR_CODES.INVALID_SESSION, error: "Missing visitor token" },
+          { status: 400 }
+        );
       }
 
       const isValidToken = await verifyVisitorToken(botId, conversationId, token);
 
       if (!isValidToken) {
-        return NextResponse.json({ error: "Not found" }, { status: 404 });
+        return NextResponse.json(
+          { code: ERROR_CODES.INVALID_SESSION, error: "Not found" },
+          { status: 404 }
+        );
       }
 
       activeConversationId = conversationId;
@@ -137,7 +160,7 @@ export async function POST(req: Request) {
     // Возвращаем поток ответа клиенту, включая новый токен и ID беседы, если они были созданы
     return createStreamResponseToClient(
       result.stream,
-      STREAM_ERROR_CODE,
+      ERROR_CODES.STREAM_ERROR_CODE,
       newVisitorToken
         ? { visitorToken: newVisitorToken, conversationId: activeConversationId }
         : undefined
@@ -146,6 +169,9 @@ export async function POST(req: Request) {
     // Просто отправляем ошибку в консоль для отладки, не раскрывая детали пользователю
     console.error("Chat API error:", error);
 
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { code: ERROR_CODES.INTERNAL_ERROR, error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

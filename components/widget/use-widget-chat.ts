@@ -50,18 +50,22 @@ export function useWidgetChat({ botId }: { botId: string }) {
         saveSession(botId, metadata);
       }
     },
-    onError: (error) => {
-      const code = getApiErrorCode(error);
-      if (code === ERROR_CODES.INVALID_SESSION) {
-        clearSession(botId);
-        setMessages((prev) => prev.slice(0, 1));
-        clearError();
-      }
-    },
   });
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const isBusy = status === "submitted" || status === "streaming";
+
+  useEffect(() => {
+    if (!error) return;
+
+    const code = getApiErrorCode(error);
+
+    if (code === ERROR_CODES.INVALID_SESSION) {
+      clearSession(botId);
+      setMessages(initialMessages);
+      clearError();
+    }
+  }, [error, botId, setMessages, clearError]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({

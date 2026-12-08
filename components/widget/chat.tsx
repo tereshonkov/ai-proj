@@ -31,7 +31,7 @@ export function Chat({ botId }: { botId: string }) {
                 className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[80%] rounded-lg px-4 py-3 text-sm whitespace-pre-wrap break-words ${
+                  className={`max-w-[80%] rounded-lg px-4 py-3 text-sm whitespace-pre-wrap wrap-break-word ${
                     message.role === "user"
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-foreground"

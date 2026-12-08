@@ -39,7 +39,9 @@ export function useWidgetChat({ botId }: { botId: string }) {
       },
     });
   }, [botId]);
-  const { messages, sendMessage, status, error } = useChat<UIMessage<WidgetMessageMetadata>>({
+  const { messages, sendMessage, status, error, setMessages, clearError } = useChat<
+    UIMessage<WidgetMessageMetadata>
+  >({
     messages: initialMessages,
     transport,
     onFinish: ({ message }) => {
@@ -52,6 +54,8 @@ export function useWidgetChat({ botId }: { botId: string }) {
       const code = getApiErrorCode(error);
       if (code === ERROR_CODES.INVALID_SESSION) {
         clearSession(botId);
+        setMessages((prev) => prev.slice(0, 1));
+        clearError();
       }
     },
   });

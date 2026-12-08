@@ -2,9 +2,9 @@ import { type ErrorCode, ERROR_CODES } from "@/lib/errors/error-codes";
 import { APICallError } from "ai";
 import { z } from "zod";
 
-export const errorSchema = z.object({
+const errorSchema = z.object({
   code: z.enum(ERROR_CODES),
-  error: z.string(),
+  error: z.string().optional(),
 });
 
 export function getApiErrorCode(error: unknown): ErrorCode | null {
@@ -18,7 +18,7 @@ export function getApiErrorCode(error: unknown): ErrorCode | null {
       return result.data.code;
     }
   } catch (parseError) {
-    console.error("[Chat] Failed to parse API error response:", parseError);
+    console.warn("[Chat] Failed to parse API error response:", parseError);
   }
   return null;
 }

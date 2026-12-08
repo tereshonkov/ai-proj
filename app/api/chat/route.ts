@@ -160,7 +160,7 @@ export async function POST(req: Request) {
     // Возвращаем поток ответа клиенту, включая новый токен и ID беседы, если они были созданы
     return createStreamResponseToClient(
       result.stream,
-      ERROR_CODES.STREAM_ERROR_CODE,
+      ERROR_CODES.STREAM_ERROR,
       newVisitorToken
         ? { visitorToken: newVisitorToken, conversationId: activeConversationId }
         : undefined

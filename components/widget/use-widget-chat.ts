@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect, useMemo } from "react";
-// import { initialMessages } from "@/data/messages";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, UIMessage } from "ai";
 import type { WidgetMessageMetadata } from "@/types/chat";
 import { readSession, saveSession, clearSession } from "@/lib/widget/session";
 import { getApiErrorCode } from "@/lib/errors/get-error";
 import { ERROR_CODES } from "@/lib/errors/error-codes";
+import { fetchHistory } from "@/lib/widget/history";
 
 export function useWidgetChat({ botId, greeting }: { botId: string; greeting: string }) {
   const initialMessages = useMemo(
@@ -84,6 +84,26 @@ export function useWidgetChat({ botId, greeting }: { botId: string; greeting: st
       behavior: "smooth",
     });
   }, [messages]);
+
+  useEffect(() => {
+    let ignore = false;
+    async function loadHistory() {
+      const session = readSession(botId);
+      if (!session) return;
+
+      const history = await fetchHistory(botId, session);
+
+      if (ignore || history === null) return;
+
+      setMessages([...initialMessages, ...history]);
+    }
+
+    loadHistory();
+
+    return () => {
+      ignore = true;
+    };
+  }, [botId, initialMessages, setMessages]);
 
   function handleSubmit() {
     const content = input.trim();

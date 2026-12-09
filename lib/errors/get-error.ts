@@ -11,6 +11,10 @@ export function getApiErrorCode(error: unknown): ErrorCode | null {
   if (!APICallError.isInstance(error)) return null;
   const body = error.responseBody;
   if (!body) return null;
+  return parseErrorCode(body);
+}
+
+export function parseErrorCode(body: string): ErrorCode | null {
   try {
     const data: unknown = JSON.parse(body);
     const result = errorSchema.safeParse(data);
@@ -18,7 +22,7 @@ export function getApiErrorCode(error: unknown): ErrorCode | null {
       return result.data.code;
     }
   } catch (parseError) {
-    console.warn("[Chat] Failed to parse API error response:", parseError);
+    console.warn("[Errors] Failed to parse API error response:", parseError);
   }
   return null;
 }

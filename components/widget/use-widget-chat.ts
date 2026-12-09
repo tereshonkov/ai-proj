@@ -95,9 +95,13 @@ export function useWidgetChat({ botId, greeting }: { botId: string; greeting: st
 
         const history = await fetchHistory(botId, session);
 
-        if (ignore || history === null) return;
+        if (ignore) return;
 
-        setMessages([...initialMessages, ...history]);
+        if (history.status === "OK") {
+          setMessages([...initialMessages, ...history.messages]);
+        } else if (history.status === "INVALID_SESSION") {
+          clearSession(botId);
+        }
       } finally {
         if (!ignore) {
           setIsHistoryLoading(false);

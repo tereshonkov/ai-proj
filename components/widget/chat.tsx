@@ -8,7 +8,7 @@ import { ArrowUp } from "lucide-react";
 import { useWidgetChat } from "@/components/widget/use-widget-chat";
 import { MAX_MESSAGE_LENGTH } from "@/lib/constants";
 
-export function Chat() {
+export function Chat({ botId, greeting }: { botId: string; greeting: string }) {
   const {
     messages,
     input,
@@ -19,19 +19,20 @@ export function Chat() {
     error,
     status,
     isBusy,
-  } = useWidgetChat();
+    isHistoryLoading,
+  } = useWidgetChat({ botId, greeting });
   return (
     <>
       <CardContent className="flex-1 min-h-0 p-0">
         <ScrollArea className="h-full w-full">
-          <div className="flex flex-col gap-4 p-4">
+          <div className="flex flex-col gap-4 p-4" aria-busy={isHistoryLoading}>
             {messages.map((message) => (
               <div
                 key={message.id}
                 className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[80%] rounded-lg px-4 py-3 text-sm whitespace-pre-wrap break-words ${
+                  className={`max-w-[80%] rounded-lg px-4 py-3 text-sm whitespace-pre-wrap wrap-break-word ${
                     message.role === "user"
                       ? "bg-primary text-primary-foreground"
                       : "bg-muted text-foreground"
@@ -70,10 +71,10 @@ export function Chat() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Напишите сообщение..."
+            placeholder={isHistoryLoading ? "Загрузка" : "Напишите сообщение..."}
             className="min-h-9 max-h-40 resize-none border-0 py-2 shadow-none focus-visible:ring-0"
             rows={1}
-            aria-label="Сообщение"
+            aria-label="Сообщение..."
             maxLength={MAX_MESSAGE_LENGTH}
           />
 

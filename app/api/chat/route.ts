@@ -1,68 +1,177 @@
 import { NextResponse } from "next/server";
 import { generateAiResponse } from "@/lib/ai/generate";
 import { chatSchema } from "@/lib/validation/chat";
-import { normalizeChatBody } from "@/lib/validation/normalize";
 import { createStreamResponseToClient } from "@/lib/ai/client-stream";
-
+import { getBot } from "@/lib/db/bot";
+import { verifyVisitorToken, createConversation } from "@/lib/db/conversation";
+import { getConversationMessages, saveMessage } from "@/lib/db/message";
+import type { ModelMessage } from "ai";
+import { ERROR_CODES } from "@/lib/errors/error-codes";
 /**
- * Чат виджета: принимает историю диалога и отвечает потоком от модели.
+ * POST /api/chat
  *
- * Порядок проверок важен: модель вызывается только на полностью проверенный вход.
- * - 404 — в production роут закрыт до появления лимитов (шаг 25).
- * - 415 — тело не JSON по Content-Type.
- * - 400 — невалидный JSON или история не прошла chatSchema
- *         (служебные части AI SDK перед этим убирает normalizeChatBody).
- * - 200 — поток. Ошибки модели (ключ, перегрузка, лимиты провайдера) приходят
- *         уже внутри потока через onError, статус поменять нельзя.
- * - 500 — ошибка нашего кода до начала потока. Детали только в лог.
+ * API чата виджета. Валидирует запрос, проверяет доступ к беседе,
+ * загружает историю, сохраняет сообщение пользователя и возвращает
+ * потоковый ответ AI.
+ *
+ * Порядок обработки:
+ * 1. Проверка доступности роута (production пока закрыт).
+ * 2. Проверка Content-Type и парсинг JSON.
+ * 3. Валидация входных данных через chatSchema.
+ * 4. Получение бота и проверка его существования.
+ * 5. Проверка visitor token для существующей беседы
+ *    или создание новой беседы.
+ * 6. Загрузка истории сообщений.
+ * 7. Сохранение нового сообщения пользователя.
+ * 8. Генерация ответа AI и сохранение ответа ассистента через onFinish.
+ * 9. Преобразование потока в UI Message Stream и отправка клиенту.
+ *
+ * HTTP-ответы:
+ * - 400 — отсутствует visitor token или некорректные входные данные.
+ * - 404 — роут закрыт, бот или беседа не найдены либо токен недействителен.
+ * - 415 — неподдерживаемый Content-Type.
+ * - 500 — внутренняя ошибка до начала отправки потока.
+ * - 200 — потоковый ответ. Ошибки генерации и обработки потока
+ *         передаются через stream; изменить HTTP-статус после его начала нельзя.
+ *
+ * STREAM_ERROR_CODE используется как технический код ошибки потока.
+ * Он не предназначен для непосредственного отображения пользователю.
+ *
+ * Ошибки сохраняются в серверных логах. Детали внутренней реализации
+ * и инфраструктуры клиенту не раскрываются.
+ *
+ * Примечание: успешная отправка ответа клиенту не гарантирует,
+ * что сообщение ассистента успешно сохранено в БД.
+ *
  */
-
-// Технический код ошибки потока. Посетитель его не видит: текст ошибки показывает клиент.
-// Попадает в error.message у useChat и помогает отличить сбой потока от 400 и от ошибки сети.
-const STREAM_ERROR_CODE = "stream_error";
 
 export async function POST(req: Request) {
   try {
     // На всякий случай, вдруг я тупану где то что бы роут был закрыт в продакшине
     if (process.env.VERCEL_ENV === "production") {
-      return NextResponse.json({ error: "Not found" }, { status: 404 });
+      return NextResponse.json(
+        { code: ERROR_CODES.NOT_FOUND, error: "Not found" },
+        { status: 404 }
+      );
     }
     // Проверка Content-Type заголовка
     const contentType = req.headers.get("content-type");
 
     if (!contentType?.includes("application/json")) {
-      return NextResponse.json({ error: "Content-Type must be application/json" }, { status: 415 });
+      return NextResponse.json(
+        {
+          code: ERROR_CODES.UNSUPPORTED_MEDIA_TYPE,
+          error: "Content-Type must be application/json",
+        },
+        { status: 415 }
+      );
     }
-
     // Читаем тело запроса и сразу же обрабатываем возможную ошибку при парсинге JSON
     let body: unknown;
 
     try {
       body = await req.json();
     } catch {
-      return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+      return NextResponse.json(
+        { code: ERROR_CODES.INVALID_JSON, error: "Invalid JSON" },
+        { status: 400 }
+      );
     }
-    // Функция нормализации рядом с валидацией
-    const normalizedBody = normalizeChatBody(body);
     // Валидируем данные через нашу схему валидации без выброса ошибки
-    const validation = chatSchema.safeParse(normalizedBody);
+    const validation = chatSchema.safeParse(body);
 
     if (!validation.success) {
       console.warn("[Chat API] Validation failed:", validation.error.issues);
-      return NextResponse.json({ error: "Invalid request data" }, { status: 400 });
+      return NextResponse.json(
+        { code: ERROR_CODES.VALIDATION_ERROR, error: "Invalid request data" },
+        { status: 400 }
+      );
     }
 
     // Получаем уже проверенные данные
-    const { messages } = validation.data;
+    const { botId, conversationId, message } = validation.data;
 
-    // Передаём сообщение нашей AI-функции
-    const result = await generateAiResponse(messages);
+    const bot = await getBot(botId);
+    if (!bot) {
+      return NextResponse.json(
+        { code: ERROR_CODES.BOT_NOT_FOUND, error: "Bot not found" },
+        { status: 404 }
+      );
+    }
 
-    return createStreamResponseToClient(result.stream, STREAM_ERROR_CODE);
+    // Получаем токен
+    const token = req.headers.get("x-visitor-token");
+    let activeConversationId: string;
+    let newVisitorToken: string | undefined;
+
+    // Если conversationId передан, проверяем токен и существование беседы
+    if (conversationId) {
+      if (!token) {
+        return NextResponse.json(
+          { code: ERROR_CODES.INVALID_SESSION, error: "Missing visitor token" },
+          { status: 400 }
+        );
+      }
+
+      const isValidToken = await verifyVisitorToken(botId, conversationId, token);
+
+      if (!isValidToken) {
+        return NextResponse.json(
+          { code: ERROR_CODES.INVALID_SESSION, error: "Not found" },
+          { status: 404 }
+        );
+      }
+
+      activeConversationId = conversationId;
+    } else {
+      const { conversationId: createdConversationId, visitorToken } =
+        await createConversation(botId);
+
+      activeConversationId = createdConversationId;
+      newVisitorToken = visitorToken;
+    }
+
+    // Получаем историю сообщений для текущей беседы
+    const historyMessages = await getConversationMessages(botId, activeConversationId);
+    if (historyMessages === null) {
+      throw new Error(`Conversation ${activeConversationId} not found for bot ${botId}`);
+    }
+
+    // Сохраняем сообщение пользователя в базу данных
+    await saveMessage(botId, activeConversationId, "user", message);
+
+    // Формируем массив сообщений для модели, включая историю и текущее сообщение
+    const messages: ModelMessage[] = [
+      ...historyMessages.map((el) => ({ role: el.role, content: el.content })),
+      { role: "user", content: message },
+    ];
+
+    const handleFinish = async (text: string) => {
+      await saveMessage(botId, activeConversationId, "assistant", text);
+    };
+
+    // Передаём сообщение и инструкции нашей AI-функции
+    const result = generateAiResponse(messages, bot.instructions, handleFinish);
+
+    result.consumeStream().then(undefined, (error) => {
+      console.error("[Chat API] Stream consumption error:", error);
+    });
+
+    // Возвращаем поток ответа клиенту, включая новый токен и ID беседы, если они были созданы
+    return createStreamResponseToClient(
+      result.stream,
+      ERROR_CODES.STREAM_ERROR,
+      newVisitorToken
+        ? { visitorToken: newVisitorToken, conversationId: activeConversationId }
+        : undefined
+    );
   } catch (error) {
     // Просто отправляем ошибку в консоль для отладки, не раскрывая детали пользователю
     console.error("Chat API error:", error);
 
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { code: ERROR_CODES.INTERNAL_ERROR, error: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

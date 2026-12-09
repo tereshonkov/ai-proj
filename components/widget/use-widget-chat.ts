@@ -64,8 +64,9 @@ export function useWidgetChat({ botId, greeting }: { botId: string; greeting: st
     },
   });
   const [input, setInput] = useState("");
+  const [isHistoryLoading, setIsHistoryLoading] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const isBusy = status === "submitted" || status === "streaming";
+  const isBusy = status === "submitted" || status === "streaming" || isHistoryLoading;
 
   useEffect(() => {
     if (!error) return;
@@ -88,14 +89,20 @@ export function useWidgetChat({ botId, greeting }: { botId: string; greeting: st
   useEffect(() => {
     let ignore = false;
     async function loadHistory() {
-      const session = readSession(botId);
-      if (!session) return;
+      try {
+        const session = readSession(botId);
+        if (!session) return;
 
-      const history = await fetchHistory(botId, session);
+        const history = await fetchHistory(botId, session);
 
-      if (ignore || history === null) return;
+        if (ignore || history === null) return;
 
-      setMessages([...initialMessages, ...history]);
+        setMessages([...initialMessages, ...history]);
+      } finally {
+        if (!ignore) {
+          setIsHistoryLoading(false);
+        }
+      }
     }
 
     loadHistory();
@@ -133,5 +140,6 @@ export function useWidgetChat({ botId, greeting }: { botId: string; greeting: st
     status,
     error,
     isBusy,
+    isHistoryLoading,
   };
 }

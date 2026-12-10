@@ -124,6 +124,67 @@ export type Database = {
           },
         ];
       };
+      model_calls: {
+        Row: {
+          answer_saved: boolean;
+          bot_id: string;
+          conversation_id: string | null;
+          cost_usd: number | null;
+          created_at: string;
+          duration_ms: number | null;
+          finish_reason: string;
+          id: string;
+          input_tokens: number | null;
+          model: string;
+          output_tokens: number | null;
+          ttft_ms: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          answer_saved?: boolean;
+          bot_id: string;
+          conversation_id?: string | null;
+          cost_usd?: number | null;
+          created_at?: string;
+          duration_ms?: number | null;
+          finish_reason: string;
+          id?: string;
+          input_tokens?: number | null;
+          model: string;
+          output_tokens?: number | null;
+          ttft_ms?: number | null;
+        };
+        Update: {
+          answer_saved?: boolean;
+          bot_id?: string;
+          conversation_id?: string | null;
+          cost_usd?: number | null;
+          created_at?: string;
+          duration_ms?: number | null;
+          finish_reason?: string;
+          id?: string;
+          input_tokens?: number | null;
+          model?: string;
+          output_tokens?: number | null;
+          ttft_ms?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "model_calls_bot_conversation_fk";
+            columns: ["bot_id", "conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["bot_id", "id"];
+          },
+          {
+            foreignKeyName: "model_calls_bot_id_fkey";
+            columns: ["bot_id"];
+            isOneToOne: false;
+            referencedRelation: "bots";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;

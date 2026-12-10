@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { generateAiResponse } from "@/lib/ai/generate";
 import { chatSchema } from "@/lib/validation/chat";
 import { createStreamResponseToClient } from "@/lib/ai/client-stream";
@@ -7,6 +7,7 @@ import { verifyVisitorToken, createConversation } from "@/lib/db/conversation";
 import { getConversationMessages, saveMessage } from "@/lib/db/message";
 import type { ModelMessage } from "ai";
 import { ERROR_CODES } from "@/lib/errors/error-codes";
+
 /**
  * POST /api/chat
  *
@@ -153,8 +154,9 @@ export async function POST(req: Request) {
     // Передаём сообщение и инструкции нашей AI-функции
     const result = generateAiResponse(messages, bot.instructions, handleFinish);
 
-    result.consumeStream().then(undefined, (error) => {
-      console.error("[Chat API] Stream consumption error:", error);
+    // after() регистрирует фоновую работу у платформы: без него Vercel может заморозить функцию после закрытия ответа. Локально и без нагрузки работает и так, но это не гарантировано
+    after(async () => {
+      await result.consumeStream();
     });
 
     // Возвращаем поток ответа клиенту, включая новый токен и ID беседы, если они были созданы

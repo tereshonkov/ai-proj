@@ -1,6 +1,5 @@
 import "server-only";
-import type { ModelMessage } from "ai";
-import { streamText } from "ai";
+import { type ModelMessage, streamText, APICallError } from "ai";
 import { prepareContext } from "@/lib/ai/context";
 import { aiConfig } from "@/lib/ai/config";
 import type { ModelCallStats } from "@/lib/ai/model-call-type";
@@ -86,7 +85,16 @@ export function generateAiResponse(
         ...getTimings(),
         answerSaved: false,
       };
-      console.error("[AI] Stream error:", error);
+      if (APICallError.isInstance(error)) {
+        console.error("[AI] Stream error:", {
+          statusCode: error.statusCode,
+          responseBody: error.responseBody,
+        });
+      } else if (error instanceof Error) {
+        console.error("[AI] Stream error:", error.message);
+      } else {
+        console.error("[AI] Stream error:", String(error));
+      }
       try {
         await handleModelCall(stats);
       } catch (saveError) {

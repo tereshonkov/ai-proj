@@ -7,6 +7,8 @@ import { verifyVisitorToken, createConversation } from "@/lib/db/conversation";
 import { getConversationMessages, saveMessage } from "@/lib/db/message";
 import type { ModelMessage } from "ai";
 import { ERROR_CODES } from "@/lib/errors/error-codes";
+import { saveModelCall } from "@/lib/db/model-call";
+import type { ModelCallStats } from "@/lib/ai/model-call-type";
 
 /**
  * POST /api/chat
@@ -151,8 +153,23 @@ export async function POST(req: Request) {
       await saveMessage(botId, activeConversationId, "assistant", text);
     };
 
+    const handleModelCall = async (stats: ModelCallStats) => {
+      await saveModelCall({
+        bot_id: botId,
+        conversation_id: activeConversationId,
+        model: stats.model,
+        finish_reason: stats.finishReason,
+        input_tokens: stats.inputTokens,
+        output_tokens: stats.outputTokens,
+        cost_usd: stats.costUsd,
+        ttft_ms: stats.ttftMs,
+        duration_ms: stats.durationMs,
+        answer_saved: stats.answerSaved,
+      });
+    };
+
     // Передаём сообщение и инструкции нашей AI-функции
-    const result = generateAiResponse(messages, bot.instructions, handleFinish);
+    const result = generateAiResponse(messages, bot.instructions, handleFinish, handleModelCall);
 
     // after() регистрирует фоновую работу у платформы: без него Vercel может заморозить функцию после закрытия ответа. Локально и без нагрузки работает и так, но это не гарантировано
     after(async () => {

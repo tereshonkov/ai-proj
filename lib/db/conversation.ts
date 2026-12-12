@@ -2,6 +2,7 @@ import "server-only";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Tables } from "@/types/database";
 import { generateVisitorToken, hashVisitorToken } from "@/lib/crypto/token";
+import { toSafeDbError } from "@/lib/db/error";
 
 type CreateConversationResult = {
   conversationId: string;
@@ -19,7 +20,7 @@ export async function createConversation(botId: string): Promise<CreateConversat
     .single();
   if (error) {
     throw new Error(`Failed to create conversation for bot ${botId}`, {
-      cause: error,
+      cause: toSafeDbError(error),
     });
   }
   return { conversationId: data.id, visitorToken };
@@ -38,7 +39,7 @@ export async function getConversation(
 
   if (error) {
     throw new Error(`Failed to fetch conversation ${conversationId} for bot ${botId}`, {
-      cause: error,
+      cause: toSafeDbError(error),
     });
   }
 
@@ -61,7 +62,7 @@ export async function verifyVisitorToken(
 
   if (error) {
     throw new Error(`Failed to verify visitor token for conversation ${conversationId}`, {
-      cause: error,
+      cause: toSafeDbError(error),
     });
   }
 

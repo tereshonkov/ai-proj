@@ -2,6 +2,7 @@ import "server-only";
 import type { Tables } from "@/types/database";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getConversation } from "@/lib/db/conversation";
+import { toSafeDbError } from "@/lib/db/error";
 
 type StoredMessage = Omit<Tables<"messages">, "role"> & {
   role: "user" | "assistant";
@@ -29,7 +30,7 @@ export async function getConversationMessages(
 
   if (error) {
     throw new Error(`Failed to fetch messages for conversation ${conversationId}`, {
-      cause: error,
+      cause: toSafeDbError(error),
     });
   }
 
@@ -57,6 +58,8 @@ export async function saveMessage(
   });
 
   if (error) {
-    throw new Error(`Failed to save message to conversation ${conversationId}`, { cause: error });
+    throw new Error(`Failed to save message to conversation ${conversationId}`, {
+      cause: toSafeDbError(error),
+    });
   }
 }

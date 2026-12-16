@@ -61,6 +61,48 @@ export type Database = {
         };
         Relationships: [];
       };
+      chunks: {
+        Row: {
+          chunk_index: number;
+          content: string;
+          created_at: string;
+          document_id: string;
+          embedding: string;
+          embedding_model: string;
+          header: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chunk_index: number;
+          content: string;
+          created_at?: string;
+          document_id: string;
+          embedding: string;
+          embedding_model: string;
+          header: string;
+          id?: string;
+        };
+        Update: {
+          chunk_index?: number;
+          content?: string;
+          created_at?: string;
+          document_id?: string;
+          embedding?: string;
+          embedding_model?: string;
+          header?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chunks_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       conversations: {
         Row: {
           bot_id: string;
@@ -84,6 +126,48 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "conversations_bot_id_fkey";
+            columns: ["bot_id"];
+            isOneToOne: false;
+            referencedRelation: "bots";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      documents: {
+        Row: {
+          bot_id: string;
+          category: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          title: string;
+          type: string;
+          url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          bot_id: string;
+          category?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          title: string;
+          type: string;
+          url?: string | null;
+        };
+        Update: {
+          bot_id?: string;
+          category?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          title?: string;
+          type?: string;
+          url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "documents_bot_id_fkey";
             columns: ["bot_id"];
             isOneToOne: false;
             referencedRelation: "bots";

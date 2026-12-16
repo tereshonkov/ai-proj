@@ -3,9 +3,9 @@ import { z } from "zod";
 
 const metaSchema = z.object({
   title: z.string(),
-  category: z.string(),
+  category: z.string().optional(),
   type: z.string(),
-  url: z.string(),
+  url: z.string().optional(),
 });
 
 export function parseFrontmatter(markdown: string): { meta: Record<string, string>; body: string } {

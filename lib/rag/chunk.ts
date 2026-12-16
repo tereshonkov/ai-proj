@@ -1,6 +1,14 @@
 import type { Chunk } from "@/lib/rag/chunk-type";
+import { z } from "zod";
 
-function parseFrontmatter(markdown: string): { meta: Record<string, string>; body: string } {
+const metaSchema = z.object({
+  title: z.string(),
+  category: z.string(),
+  type: z.string(),
+  url: z.string(),
+});
+
+export function parseFrontmatter(markdown: string): { meta: Record<string, string>; body: string } {
   // Преобразуем в массив наш документ
   const lines = markdown.split(/\r?\n/);
   // Если строка не начинается с --- то это битый файл
@@ -46,26 +54,31 @@ function parseFrontmatter(markdown: string): { meta: Record<string, string>; bod
 
 export function chunkMarkdown(markdown: string): Chunk[] {
   const { meta, body } = parseFrontmatter(markdown);
+  const validated = metaSchema.safeParse(meta);
+  if (!validated.success) {
+    throw new Error(`Markdown: invalid fields ${z.prettifyError(validated.error)}`);
+  }
+  const validatedMeta = validated.data;
   const arr: Chunk[] = [];
   const bodyArr = body.split(/\r?\n/);
-  const interviewEndIndex = bodyArr.findIndex((line) => line.startsWith("## "));
-  if (interviewEndIndex === -1) {
-    throw new Error("Frontmatter: header `##` not found");
+  let introEndIndex = bodyArr.findIndex((line) => line.startsWith("## "));
+  if (introEndIndex === -1) {
+    introEndIndex = bodyArr.length;
   }
-  const interviewStart = bodyArr.findIndex((line) => line.startsWith("# "));
-  if (interviewStart === -1) {
-    throw new Error("Frontmatter: header `#` not found");
+  const introStart = bodyArr.findIndex((line) => line.startsWith("# "));
+  if (introStart === -1) {
+    throw new Error("Markdown: header `#` not found");
   }
-  const interviewStartIndex = interviewStart + 1;
-  const interview = bodyArr.slice(interviewStartIndex, interviewEndIndex).join("\n").trim();
-  if (meta.title.length > 0 && interview.length > 0) {
+  const introStartIndex = introStart + 1;
+  const intro = bodyArr.slice(introStartIndex, introEndIndex).join("\n").trim();
+  if (validatedMeta.title.length > 0 && intro.length > 0) {
     arr.push({
-      title: meta.title,
-      url: meta.url,
-      category: meta.category,
-      type: meta.type,
-      header: meta.title,
-      text: interview,
+      title: validatedMeta.title,
+      url: validatedMeta.url,
+      category: validatedMeta.category,
+      type: validatedMeta.type,
+      header: validatedMeta.title,
+      text: intro,
       index: arr.length,
     });
   }
@@ -84,10 +97,10 @@ export function chunkMarkdown(markdown: string): Chunk[] {
         return;
       }
       arr.push({
-        title: meta.title,
-        url: meta.url,
-        category: meta.category,
-        type: meta.type,
+        title: validatedMeta.title,
+        url: validatedMeta.url,
+        category: validatedMeta.category,
+        type: validatedMeta.type,
         header,
         text: body,
         index: arr.length,

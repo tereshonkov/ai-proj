@@ -56,7 +56,7 @@ export function chunkMarkdown(markdown: string): Chunk[] {
   const { meta, body } = parseFrontmatter(markdown);
   const validated = metaSchema.safeParse(meta);
   if (!validated.success) {
-    throw new Error(`Markdown: invalid fields ${z.prettifyError(validated.error)}`);
+    throw new Error(`Frontmatter: invalid fields ${z.prettifyError(validated.error)}`);
   }
   const validatedMeta = validated.data;
   const arr: Chunk[] = [];

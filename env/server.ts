@@ -14,7 +14,7 @@ export const serverEnv = createEnv({
     OPENAI_API_KEY: z
       .string()
       .min(1)
-      .startsWith("sk-proj--", "OPENAI_API_KEY must be a valid Anthropic API key"),
+      .startsWith("sk-proj-", "OPENAI_API_KEY must be a valid OpenAI API key"),
   },
   runtimeEnv: {
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,

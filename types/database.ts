@@ -277,7 +277,19 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      replace_document: {
+        Args: {
+          p_bot_id: string;
+          p_category?: string;
+          p_chunks: Json;
+          p_description?: string;
+          p_slug: string;
+          p_title: string;
+          p_type: string;
+          p_url?: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

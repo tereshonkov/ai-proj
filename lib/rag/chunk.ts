@@ -5,9 +5,19 @@ const metaSchema = z.object({
   title: z.string(),
   category: z.string().optional(),
   type: z.string(),
+  description: z.string().optional(),
   url: z.string().optional(),
   slug: z.string().regex(/^[a-z0-9-]+$/, "slug: only lowercase latin letters, digits and '-'"),
 });
+
+export function parseDocumentMeta(markdown: string) {
+  const { meta } = parseFrontmatter(markdown);
+  const validated = metaSchema.safeParse(meta);
+  if (!validated.success) {
+    throw new Error(`Frontmatter: invalid fields ${z.prettifyError(validated.error)}`);
+  }
+  return validated.data;
+}
 
 export function parseFrontmatter(markdown: string): { meta: Record<string, string>; body: string } {
   // Преобразуем в массив наш документ
@@ -54,12 +64,8 @@ export function parseFrontmatter(markdown: string): { meta: Record<string, strin
 }
 
 export function chunkMarkdown(markdown: string): Chunk[] {
-  const { meta, body } = parseFrontmatter(markdown);
-  const validated = metaSchema.safeParse(meta);
-  if (!validated.success) {
-    throw new Error(`Frontmatter: invalid fields ${z.prettifyError(validated.error)}`);
-  }
-  const validatedMeta = validated.data;
+  const { body } = parseFrontmatter(markdown);
+  const validatedMeta = parseDocumentMeta(markdown);
   const arr: Chunk[] = [];
   const bodyArr = body.split(/\r?\n/);
   let introEndIndex = bodyArr.findIndex((line) => line.startsWith("## "));

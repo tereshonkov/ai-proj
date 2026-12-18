@@ -5,6 +5,7 @@ type: guides
 category: others
 language: ru
 url: https://t-mebel.com.ua/ru/guides/kak-zakazat-mebel-na-zakaz-po-shagam/
+slug: kak-zakazat-mebel-na-zakaz-po-shagam
 ---
 
 # Заказать мебель под заказ: пошаговая инструкция для новичков

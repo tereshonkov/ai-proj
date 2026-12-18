@@ -5,6 +5,7 @@ type: guides
 category: wardrobes
 language: ru
 url: https://t-mebel.com.ua/ru/guides/kak-vybrat-tsvet-shkafa-v-spalnyu/
+slug: kak-vybrat-tsvet-shkafa-v-spalnyu
 ---
 
 # Как выбрать цвет шкафа в спальню: светлый, дерево или зеркала

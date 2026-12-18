@@ -5,6 +5,7 @@ type: guides
 category: others
 language: ru
 url: https://t-mebel.com.ua/ru/guides/mebel-na-zakaz-luchshe-magazina/
+slug: mebel-na-zakaz-luchshe-magazina
 ---
 
 # Изготовление мебели под заказ: почему это лучше готовых решений из магазина

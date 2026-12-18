@@ -5,6 +5,7 @@ type: guides
 category: others
 language: ru
 url: https://t-mebel.com.ua/ru/guides/dogovor-na-izgotovlenie-mebeli/
+slug: dogovor-na-izgotovlenie-mebeli
 ---
 
 # Договор на изготовление мебели: что в нём должно быть до первой оплаты

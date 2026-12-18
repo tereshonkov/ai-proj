@@ -5,6 +5,7 @@ type: guides
 category: others
 language: ru
 url: https://t-mebel.com.ua/ru/guides/mebel-dlya-sanuzla-na-zakaz/
+slug: mebel-dlya-sanuzla-na-zakaz
 ---
 
 # Мебель для санузла на заказ: куда спрятать бойлер, трубы и бытовую химию

@@ -5,6 +5,7 @@ type: faq
 category: others
 language: ru
 url: https://t-mebel.com.ua/ru/
+slug: faq
 ---
 
 # Часто задаваемые вопросы

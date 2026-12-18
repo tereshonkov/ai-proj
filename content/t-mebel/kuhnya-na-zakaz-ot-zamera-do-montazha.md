@@ -5,6 +5,7 @@ type: guides
 category: kitchens
 language: ru
 url: https://t-mebel.com.ua/ru/guides/kuhnya-na-zakaz-ot-zamera-do-montazha/
+slug: kuhnya-na-zakaz-ot-zamera-do-montazha
 ---
 
 # Сроки изготовления кухни на заказ: сколько ждать от замера до монтажа

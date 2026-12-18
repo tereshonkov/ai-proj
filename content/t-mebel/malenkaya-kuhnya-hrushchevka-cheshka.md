@@ -5,6 +5,7 @@ type: guides
 category: kitchens
 language: ru
 url: https://t-mebel.com.ua/ru/guides/malenkaya-kuhnya-hrushchevka-cheshka/
+slug: malenkaya-kuhnya-hrushchevka-cheshka
 ---
 
 # Маленькая кухня 4-6 м² в хрущёвке и чешке: 7 решений и примеры наших проектов

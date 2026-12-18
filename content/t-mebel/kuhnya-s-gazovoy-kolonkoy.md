@@ -5,6 +5,7 @@ type: guides
 category: kitchens
 language: ru
 url: https://t-mebel.com.ua/ru/guides/kuhnya-s-gazovoy-kolonkoy/
+slug: kuhnya-s-gazovoy-kolonkoy
 ---
 
 # Кухня с газовой колонкой или котлом: как спрятать и оставить доступ

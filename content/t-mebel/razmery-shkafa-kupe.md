@@ -5,6 +5,7 @@ type: guides
 category: wardrobes
 language: ru
 url: https://t-mebel.com.ua/ru/guides/razmery-shkafa-kupe/
+slug: razmery-shkafa-kupe
 ---
 
 # Размеры шкафа-купе: глубина, высота и ширина без ошибок

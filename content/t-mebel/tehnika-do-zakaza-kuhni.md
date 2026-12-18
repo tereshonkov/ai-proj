@@ -5,6 +5,7 @@ type: guides
 category: kitchens
 language: ru
 url: https://t-mebel.com.ua/ru/guides/tehnika-do-zakaza-kuhni/
+slug: tehnika-do-zakaza-kuhni
 ---
 
 # Какую технику купить до заказа кухни

@@ -5,6 +5,7 @@ type: guides
 category: wardrobes
 language: ru
 url: https://t-mebel.com.ua/ru/guides/shkaf-kupe-dlya-spalni/
+slug: shkaf-kupe-dlya-spalni
 ---
 
 # Шкаф-купе с зеркалом в спальню: какое зеркало выбрать и где его ставить

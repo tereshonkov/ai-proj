@@ -5,6 +5,7 @@ type: guides
 category: wardrobes
 language: ru
 url: https://t-mebel.com.ua/ru/guides/stoimost-shkafa-kupe-2026/
+slug: stoimost-shkafa-kupe-2026
 ---
 
 # От чего зависит стоимость шкафа-купе в 2026 году: разбор материалов и фурнитуры

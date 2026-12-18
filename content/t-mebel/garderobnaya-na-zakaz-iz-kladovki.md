@@ -5,6 +5,7 @@ type: guides
 category: wardrobes
 language: ru
 url: https://t-mebel.com.ua/ru/guides/garderobnaya-na-zakaz-iz-kladovki/
+slug: garderobnaya-na-zakaz-iz-kladovki
 ---
 
 # Гардеробная на заказ: из кладовки, ниши или комнаты, и когда лучше шкаф-купе

@@ -5,6 +5,7 @@ type: faq
 category: wardrobes
 language: ru
 url: https://t-mebel.com.ua/ru/service/shkafy-kupe-na-zakaz-harkov/
+slug: faq-shkafy-kupe
 ---
 
 # Вопросы о шкафах на заказ

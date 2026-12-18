@@ -5,6 +5,7 @@ type: guides
 category: kitchens
 language: ru
 url: https://t-mebel.com.ua/ru/guides/cena-kuhni-za-pogonnyj-metr/
+slug: cena-kuhni-za-pogonnyj-metr
 ---
 
 # Сколько стоит кухня на заказ: почему цена за погонный метр обманывает

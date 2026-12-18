@@ -5,6 +5,7 @@ type: faq
 category: kitchens
 language: ru
 url: https://t-mebel.com.ua/ru/service/kuhni-na-zakaz-harkov/
+slug: faq-kuhni
 ---
 
 # Вопросы о кухнях на заказ

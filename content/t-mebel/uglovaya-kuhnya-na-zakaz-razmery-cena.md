@@ -5,6 +5,7 @@ type: guides
 category: kitchens
 language: ru
 url: https://t-mebel.com.ua/ru/guides/uglovaya-kuhnya-na-zakaz-razmery-cena/
+slug: uglovaya-kuhnya-na-zakaz-razmery-cena
 ---
 
 # Угловая кухня на заказ: размеры, планировка и цена

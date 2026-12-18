@@ -5,6 +5,7 @@ type: guides
 category: kitchens
 language: ru
 url: https://t-mebel.com.ua/ru/guides/materialy-dlya-kuhni-na-zakaz-spravochnik/
+slug: materialy-dlya-kuhni-na-zakaz-spravochnik
 ---
 
 # Гид по материалам: как выбрать надёжную мебель на кухню под заказ

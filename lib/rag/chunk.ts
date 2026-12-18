@@ -6,6 +6,7 @@ const metaSchema = z.object({
   category: z.string().optional(),
   type: z.string(),
   url: z.string().optional(),
+  slug: z.string().regex(/^[a-z0-9-]+$/, "slug: only lowercase latin letters, digits and '-'"),
 });
 
 export function parseFrontmatter(markdown: string): { meta: Record<string, string>; body: string } {

@@ -140,6 +140,7 @@ export type Database = {
           created_at: string;
           description: string | null;
           id: string;
+          slug: string;
           title: string;
           type: string;
           url: string | null;
@@ -151,6 +152,7 @@ export type Database = {
           created_at?: string;
           description?: string | null;
           id?: string;
+          slug: string;
           title: string;
           type: string;
           url?: string | null;
@@ -161,6 +163,7 @@ export type Database = {
           created_at?: string;
           description?: string | null;
           id?: string;
+          slug?: string;
           title?: string;
           type?: string;
           url?: string | null;

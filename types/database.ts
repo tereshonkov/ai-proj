@@ -1,4 +1,4 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+﻿export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
@@ -277,6 +277,16 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      match_chunks: {
+        Args: { p_bot_id: string; p_embedding: string; p_match_count: number };
+        Returns: {
+          content: string;
+          header: string;
+          similarity: number;
+          title: string;
+          url: string;
+        }[];
+      };
       replace_document: {
         Args: {
           p_bot_id: string;

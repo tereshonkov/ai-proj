@@ -36,6 +36,7 @@ export type Database = {
       bots: {
         Row: {
           created_at: string;
+          facts: string | null;
           greeting: string;
           id: string;
           instructions: string;
@@ -45,6 +46,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          facts?: string | null;
           greeting: string;
           id?: string;
           instructions: string;
@@ -53,6 +55,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          facts?: string | null;
           greeting?: string;
           id?: string;
           instructions?: string;

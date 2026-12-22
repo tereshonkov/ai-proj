@@ -3,10 +3,12 @@ import { chunkMarkdown, parseFrontmatter, parseDocumentMeta } from "@/lib/rag/ch
 import { embedTexts } from "@/lib/ai/embed";
 import { replaceDocument } from "@/lib/db/document";
 import { EMBEDDING_MODEL_ID } from "@/lib/ai/model";
+import { updateBotFacts } from "@/lib/db/bot";
 
 export async function ingestMarkdown(botId: string, markdown: string): Promise<string | null> {
-  const type = parseFrontmatter(markdown).meta.type;
-  if (type === "facts") {
+  const { meta, body } = parseFrontmatter(markdown);
+  if (meta.type === "facts") {
+    await updateBotFacts(botId, body.trim());
     return null;
   }
   const chunks = chunkMarkdown(markdown);
@@ -19,7 +21,7 @@ export async function ingestMarkdown(botId: string, markdown: string): Promise<s
     embedding: vectors[i],
     embeddingModel: EMBEDDING_MODEL_ID,
   }));
-  const meta = parseDocumentMeta(markdown);
-  const result = await replaceDocument(botId, meta, chunksInput);
+  const documentMeta = parseDocumentMeta(markdown);
+  const result = await replaceDocument(botId, documentMeta, chunksInput);
   return result;
 }

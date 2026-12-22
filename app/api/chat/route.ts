@@ -9,6 +9,8 @@ import type { ModelMessage } from "ai";
 import { ERROR_CODES } from "@/lib/errors/error-codes";
 import { saveModelCall } from "@/lib/db/model-call";
 import type { ModelCallStats } from "@/lib/ai/model-call-type";
+import { embedTexts } from "@/lib/ai/embed";
+import { searchChunks } from "@/lib/db/search";
 
 /**
  * POST /api/chat
@@ -167,6 +169,14 @@ export async function POST(req: Request) {
         answer_saved: stats.answerSaved,
       });
     };
+
+    const [questionVector] = await embedTexts([message]);
+    const chunks = await searchChunks(botId, questionVector, 5);
+    for (const chunk of chunks) {
+      console.log(
+        `[RAG]: \n Header: ${chunk.header} \n, Title: ${chunk.title} \n,  Similariti: ${chunk.similarity}`
+      );
+    }
 
     // Передаём сообщение и инструкции нашей AI-функции
     const result = generateAiResponse(messages, bot.instructions, handleFinish, handleModelCall);

@@ -13,6 +13,8 @@ import { embedTexts } from "@/lib/ai/embed";
 import { searchChunks } from "@/lib/db/search";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
 
+const MIN_SIMILARITY = 0.35;
+
 /**
  * POST /api/chat
  *
@@ -50,7 +52,6 @@ import { buildSystemPrompt } from "@/lib/ai/prompt";
  * что сообщение ассистента успешно сохранено в БД.
  *
  */
-const SIMILARITY = 0.35;
 
 export async function POST(req: Request) {
   try {
@@ -179,7 +180,7 @@ export async function POST(req: Request) {
         `[RAG]: \n Header: ${chunk.header} \n, Title: ${chunk.title} \n,  Similariti: ${chunk.similarity}`
       );
     }
-    const filteredChunks = chunks.filter((el) => el.similarity > SIMILARITY);
+    const filteredChunks = chunks.filter((el) => el.similarity > MIN_SIMILARITY);
     const prompt = buildSystemPrompt({
       instructions: bot.instructions,
       facts: bot.facts,

@@ -11,6 +11,7 @@ import { saveModelCall } from "@/lib/db/model-call";
 import type { ModelCallStats } from "@/lib/ai/model-call-type";
 import { embedTexts } from "@/lib/ai/embed";
 import { searchChunks } from "@/lib/db/search";
+import { buildSystemPrompt } from "@/lib/ai/prompt";
 
 /**
  * POST /api/chat
@@ -49,6 +50,7 @@ import { searchChunks } from "@/lib/db/search";
  * что сообщение ассистента успешно сохранено в БД.
  *
  */
+const SIMILARITY = 0.35;
 
 export async function POST(req: Request) {
   try {
@@ -177,9 +179,15 @@ export async function POST(req: Request) {
         `[RAG]: \n Header: ${chunk.header} \n, Title: ${chunk.title} \n,  Similariti: ${chunk.similarity}`
       );
     }
+    const filteredChunks = chunks.filter((el) => el.similarity > SIMILARITY);
+    const prompt = buildSystemPrompt({
+      instructions: bot.instructions,
+      facts: bot.facts,
+      chunks: filteredChunks,
+    });
 
     // Передаём сообщение и инструкции нашей AI-функции
-    const result = generateAiResponse(messages, bot.instructions, handleFinish, handleModelCall);
+    const result = generateAiResponse(messages, prompt, handleFinish, handleModelCall);
 
     // after() регистрирует фоновую работу у платформы: без него Vercel может заморозить функцию после закрытия ответа. Локально и без нагрузки работает и так, но это не гарантировано
     after(async () => {

@@ -13,6 +13,7 @@ import { embedTexts } from "@/lib/ai/embed";
 import { searchChunks } from "@/lib/db/search";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { rewriteQuestion } from "@/lib/ai/rewrite-question";
+import { toSafeModelError } from "@/lib/ai/error";
 
 const MIN_SIMILARITY = 0.35;
 
@@ -175,7 +176,11 @@ export async function POST(req: Request) {
     };
     let searchQuery = message;
     if (messages.length > 1) {
-      searchQuery = await rewriteQuestion(messages);
+      try {
+        searchQuery = await rewriteQuestion(messages);
+      } catch (error) {
+        console.error("[AI] Failed to rewrite question, using original:", toSafeModelError(error));
+      }
     }
     const [questionVector] = await embedTexts([searchQuery]);
     const chunks = await searchChunks(botId, questionVector, 5);

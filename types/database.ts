@@ -227,6 +227,7 @@ export type Database = {
           input_tokens: number | null;
           model: string;
           output_tokens: number | null;
+          purpose: string;
           ttft_ms: number | null;
         };
         ComputedFields: never;
@@ -242,6 +243,7 @@ export type Database = {
           input_tokens?: number | null;
           model: string;
           output_tokens?: number | null;
+          purpose?: string;
           ttft_ms?: number | null;
         };
         Update: {
@@ -256,6 +258,7 @@ export type Database = {
           input_tokens?: number | null;
           model?: string;
           output_tokens?: number | null;
+          purpose?: string;
           ttft_ms?: number | null;
         };
         Relationships: [

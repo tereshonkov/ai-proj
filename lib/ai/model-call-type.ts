@@ -7,4 +7,5 @@ export type ModelCallStats = {
   ttftMs: number | null;
   durationMs: number;
   answerSaved: boolean;
+  purpose: "answer" | "rewrite";
 };

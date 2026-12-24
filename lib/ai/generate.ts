@@ -54,6 +54,7 @@ export function generateAiResponse(
         costUsd: calculateCostUsd(usage.inputTokens, usage.outputTokens, aiConfig.pricing),
         ...getTimings(),
         answerSaved: false,
+        purpose: "answer",
       };
       if (finishReason === "length") {
         console.warn("[AI] Response truncated", logs);
@@ -85,6 +86,7 @@ export function generateAiResponse(
         costUsd: null,
         ...getTimings(),
         answerSaved: false,
+        purpose: "answer",
       };
       console.error("[AI] Stream error:", toSafeModelError(error));
       try {

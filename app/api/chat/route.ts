@@ -172,12 +172,13 @@ export async function POST(req: Request) {
         ttft_ms: stats.ttftMs,
         duration_ms: stats.durationMs,
         answer_saved: stats.answerSaved,
+        purpose: stats.purpose,
       });
     };
     let searchQuery = message;
     if (messages.length > 1) {
       try {
-        searchQuery = await rewriteQuestion(messages);
+        searchQuery = await rewriteQuestion(messages, handleModelCall);
       } catch (error) {
         console.error("[AI] Failed to rewrite question, using original:", toSafeModelError(error));
       }

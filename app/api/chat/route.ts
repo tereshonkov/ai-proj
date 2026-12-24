@@ -12,6 +12,7 @@ import type { ModelCallStats } from "@/lib/ai/model-call-type";
 import { embedTexts } from "@/lib/ai/embed";
 import { searchChunks } from "@/lib/db/search";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
+import { rewriteQuestion } from "@/lib/ai/rewrite-question";
 
 const MIN_SIMILARITY = 0.35;
 
@@ -172,8 +173,11 @@ export async function POST(req: Request) {
         answer_saved: stats.answerSaved,
       });
     };
-
-    const [questionVector] = await embedTexts([message]);
+    let searchQuery = message;
+    if (messages.length > 1) {
+      searchQuery = await rewriteQuestion(messages);
+    }
+    const [questionVector] = await embedTexts([searchQuery]);
     const chunks = await searchChunks(botId, questionVector, 5);
     for (const chunk of chunks) {
       console.log(

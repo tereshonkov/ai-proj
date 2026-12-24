@@ -4,7 +4,7 @@ import { prepareContext } from "@/lib/ai/context";
 import { aiConfig } from "@/lib/ai/config";
 import type { ModelCallStats } from "@/lib/ai/model-call-type";
 import { calculateCostUsd } from "@/lib/ai/cost";
-import { toSafeModelError } from "./error";
+import { toSafeModelError } from "@/lib/ai/error";
 
 type StreamTextResultType = ReturnType<typeof streamText>;
 

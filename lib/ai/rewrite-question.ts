@@ -22,41 +22,60 @@ export async function rewriteQuestion(
   const recentMessages = messages.slice(-6);
   const transcript = recentMessages.map((el) => `${el.role}: ${el.content}`).join("\n\n");
   const { model, maxOutputTokens, providerOptions } = aiConfig;
-  const { text, finishReason, usage } = await generateText({
-    model,
-    maxOutputTokens,
-    providerOptions,
-    instructions: REWRITE_RULES,
-    prompt: transcript,
-  });
-
-  const logs = {
-    finishReason,
-    outputTokens: usage.outputTokens,
-    inputTokens: usage.inputTokens,
-    totalTokens: usage.totalTokens,
-  };
-  const stats: ModelCallStats = {
-    model: model.modelId,
-    finishReason: finishReason,
-    inputTokens: usage.inputTokens ?? null,
-    outputTokens: usage.outputTokens ?? null,
-    costUsd: calculateCostUsd(usage.inputTokens, usage.outputTokens, aiConfig.pricing),
-    ttftMs: null,
-    durationMs: Math.round(performance.now() - startedAt),
-    answerSaved: false,
-    purpose: "rewrite",
-  };
-  if (finishReason === "length") {
-    console.warn("[AI] Rewrite truncated", logs);
-  }
-  console.log("[AI] Rewrite finished", logs);
-
   try {
-    await handleModelCall(stats);
-  } catch (saveError) {
-    console.error("[AI] Failed to save model call stats:", saveError);
-  }
+    const { text, finishReason, usage } = await generateText({
+      model,
+      maxOutputTokens,
+      providerOptions,
+      instructions: REWRITE_RULES,
+      prompt: transcript,
+    });
 
-  return text;
+    const logs = {
+      finishReason,
+      outputTokens: usage.outputTokens,
+      inputTokens: usage.inputTokens,
+      totalTokens: usage.totalTokens,
+    };
+    const stats: ModelCallStats = {
+      model: model.modelId,
+      finishReason: finishReason,
+      inputTokens: usage.inputTokens ?? null,
+      outputTokens: usage.outputTokens ?? null,
+      costUsd: calculateCostUsd(usage.inputTokens, usage.outputTokens, aiConfig.pricing),
+      ttftMs: null,
+      durationMs: Math.round(performance.now() - startedAt),
+      answerSaved: false,
+      purpose: "rewrite",
+    };
+    if (finishReason === "length") {
+      console.warn("[AI] Rewrite truncated", logs);
+    }
+    console.log("[AI] Rewrite finished", logs);
+
+    try {
+      await handleModelCall(stats);
+    } catch (saveError) {
+      console.error("[AI] Failed to save model call stats:", saveError);
+    }
+    return text;
+  } catch (error) {
+    const stats: ModelCallStats = {
+      model: model.modelId,
+      finishReason: "error",
+      inputTokens: null,
+      outputTokens: null,
+      costUsd: null,
+      ttftMs: null,
+      durationMs: Math.round(performance.now() - startedAt),
+      answerSaved: false,
+      purpose: "rewrite",
+    };
+    try {
+      await handleModelCall(stats);
+    } catch (saveError) {
+      console.error("[AI] Failed to save model call stats:", saveError);
+    }
+    throw error;
+  }
 }

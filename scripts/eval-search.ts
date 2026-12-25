@@ -2,6 +2,7 @@ import { embedTexts } from "@/lib/ai/embed";
 import { MatchedChunk, searchChunks } from "@/lib/db/search";
 import { readFileSync } from "node:fs";
 import { z } from "zod";
+import { MATCH_COUNT, MIN_SIMILARITY } from "@/lib/rag/config";
 
 const mainSchema = z.object({
   botId: z.uuid(),
@@ -39,8 +40,9 @@ async function main() {
   let found = 0;
 
   for (const [i, question] of questions.entries()) {
-    const chunks = await searchChunks(botId, vectors[i], 5);
-    const index = chunks.findIndex((el) => isExpected(el, question.expected));
+    const chunks = await searchChunks(botId, vectors[i], MATCH_COUNT);
+    const filteredChunks = chunks.filter((el) => el.similarity > MIN_SIMILARITY);
+    const index = filteredChunks.findIndex((el) => isExpected(el, question.expected));
     if (index === -1) {
       console.log(`✗ ${question.question}`);
     } else {

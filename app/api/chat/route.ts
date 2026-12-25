@@ -14,8 +14,7 @@ import { searchChunks } from "@/lib/db/search";
 import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { rewriteQuestion } from "@/lib/ai/rewrite-question";
 import { toSafeModelError } from "@/lib/ai/error";
-
-const MIN_SIMILARITY = 0.35;
+import { MATCH_COUNT, MIN_SIMILARITY } from "@/lib/rag/config";
 
 /**
  * POST /api/chat
@@ -184,7 +183,7 @@ export async function POST(req: Request) {
       }
     }
     const [questionVector] = await embedTexts([searchQuery]);
-    const chunks = await searchChunks(botId, questionVector, 5);
+    const chunks = await searchChunks(botId, questionVector, MATCH_COUNT);
     for (const chunk of chunks) {
       console.log(
         `[RAG]: \n Header: ${chunk.header} \n, Title: ${chunk.title} \n,  Similariti: ${chunk.similarity}`

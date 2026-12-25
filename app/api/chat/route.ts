@@ -9,12 +9,9 @@ import type { ModelMessage } from "ai";
 import { ERROR_CODES } from "@/lib/errors/error-codes";
 import { saveModelCall } from "@/lib/db/model-call";
 import type { ModelCallStats } from "@/lib/ai/model-call-type";
-import { embedTexts } from "@/lib/ai/embed";
-import { searchChunks } from "@/lib/db/search";
-import { buildSystemPrompt } from "@/lib/ai/prompt";
 import { rewriteQuestion } from "@/lib/ai/rewrite-question";
 import { toSafeModelError } from "@/lib/ai/error";
-import { MATCH_COUNT, MIN_SIMILARITY } from "@/lib/rag/config";
+import { preparePrompt } from "@/lib/rag/prepare-prompt";
 
 /**
  * POST /api/chat
@@ -182,19 +179,8 @@ export async function POST(req: Request) {
         console.error("[AI] Failed to rewrite question, using original:", toSafeModelError(error));
       }
     }
-    const [questionVector] = await embedTexts([searchQuery]);
-    const chunks = await searchChunks(botId, questionVector, MATCH_COUNT);
-    for (const chunk of chunks) {
-      console.log(
-        `[RAG]: \n Header: ${chunk.header} \n, Title: ${chunk.title} \n,  Similariti: ${chunk.similarity}`
-      );
-    }
-    const filteredChunks = chunks.filter((el) => el.similarity > MIN_SIMILARITY);
-    const prompt = buildSystemPrompt({
-      instructions: bot.instructions,
-      facts: bot.facts,
-      chunks: filteredChunks,
-    });
+
+    const prompt = await preparePrompt(bot, searchQuery);
 
     // Передаём сообщение и инструкции нашей AI-функции
     const result = generateAiResponse(messages, prompt, handleFinish, handleModelCall);

@@ -8,9 +8,7 @@ export async function preparePrompt(bot: Tables<"bots">, searchQuery: string): P
   const [questionVector] = await embedTexts([searchQuery]);
   const chunks = await searchChunks(bot.id, questionVector, MATCH_COUNT);
   for (const chunk of chunks) {
-    console.log(
-      `[RAG]: \n Header: ${chunk.header} \n, Title: ${chunk.title} \n,  Similariti: ${chunk.similarity}`
-    );
+    console.log(`[RAG] ${chunk.similarity.toFixed(2)} | ${chunk.title} | ${chunk.header}`);
   }
   const filteredChunks = chunks.filter((el) => el.similarity > MIN_SIMILARITY);
   const prompt = buildSystemPrompt({

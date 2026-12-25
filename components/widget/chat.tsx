@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowUp } from "lucide-react";
 import { useWidgetChat } from "@/components/widget/use-widget-chat";
 import { MAX_MESSAGE_LENGTH } from "@/lib/constants";
+import { MessageText } from "@/components/widget/message-text";
 
 export function Chat({ botId, greeting }: { botId: string; greeting: string }) {
   const {
@@ -40,7 +41,7 @@ export function Chat({ botId, greeting }: { botId: string; greeting: string }) {
                 >
                   {message.parts.map((part, index) => {
                     if (part.type === "text") {
-                      return <span key={index}>{part.text}</span>;
+                      return <MessageText key={index} text={part.text} />;
                     }
 
                     return null;

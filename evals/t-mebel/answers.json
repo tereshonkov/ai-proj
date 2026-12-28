@@ -6,8 +6,8 @@
   },
   {
     "question": "какая средняя цена кухни, у меня пятиэтажка",
-    "mustInclude": ["82 000"],
-    "mustNotInclude": ["12 800"]
+    "mustInclude": ["82 000", "/ru/kalkulyator/"],
+    "mustNotInclude": ["12 800", "kalkulyator-shkafa"]
   },
   {
     "question": "У вас есть оплата частями?",

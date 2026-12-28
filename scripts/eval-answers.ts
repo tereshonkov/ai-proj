@@ -14,6 +14,16 @@ type EvalAnswersQuestions = {
   mustNotInclude: string[];
 };
 
+const normalize = (text: string): string => text.toLowerCase().replace(/\s/g, "");
+function hasAll(answer: string, words: string[]): boolean {
+  const normalizedAnswer = normalize(answer);
+  return words.every((el) => normalizedAnswer.includes(normalize(el)));
+}
+function hasAny(answer: string, words: string[]): boolean {
+  const normalizedAnswer = normalize(answer);
+  return words.some((el) => normalizedAnswer.includes(normalize(el)));
+}
+
 async function main() {
   const [botArg, path] = process.argv.slice(2);
   const validated = mainSchema.safeParse({ botId: botArg, filePath: path });
@@ -30,7 +40,7 @@ async function main() {
 
   const file = readFileSync(filePath, "utf-8");
   const questions: EvalAnswersQuestions[] = JSON.parse(file);
-
+  let passed = 0;
   for (const [i, question] of questions.entries()) {
     const prompt = await preparePrompt(bot, question.question);
     const result = generateAiResponse(
@@ -40,8 +50,16 @@ async function main() {
       async () => {}
     );
     const answer = await result.text;
-    console.log(`\n=== ${i + 1}. ${question.question}\n${answer}\n`);
+    const isPassed =
+      hasAll(answer, question.mustInclude) && !hasAny(answer, question.mustNotInclude);
+    if (isPassed) {
+      passed++;
+      console.log(`✓ ${i + 1}. ${question.question}`);
+    } else {
+      console.log(`✗ ${i + 1}. ${question.question}\n${answer}`);
+    }
   }
+  console.log(`Пройдено ${passed} из ${questions.length}`);
 }
 
 main();

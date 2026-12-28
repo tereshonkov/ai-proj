@@ -23,6 +23,7 @@ export function buildSystemPrompt({
   if (facts !== null) {
     parts.push(`## Карточка фактов компании\n${facts}`);
   }
+  parts.push(RAG_RULES);
   if (chunks.length === 0) {
     parts.push(`## Найденные фрагменты
 По этому вопросу в материалах компании ничего не найдено.`);
@@ -39,6 +40,5 @@ export function buildSystemPrompt({
 
     parts.push(`## Найденные фрагменты\n${text}`);
   }
-  parts.push(RAG_RULES);
   return parts.join("\n\n");
 }

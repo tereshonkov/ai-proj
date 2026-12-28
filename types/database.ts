@@ -1,4 +1,4 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+﻿export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
@@ -36,6 +36,7 @@ export type Database = {
       bots: {
         Row: {
           created_at: string;
+          facts: string | null;
           greeting: string;
           id: string;
           instructions: string;
@@ -45,6 +46,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          facts?: string | null;
           greeting: string;
           id?: string;
           instructions: string;
@@ -53,6 +55,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          facts?: string | null;
           greeting?: string;
           id?: string;
           instructions?: string;
@@ -60,6 +63,48 @@ export type Database = {
           name?: string;
         };
         Relationships: [];
+      };
+      chunks: {
+        Row: {
+          chunk_index: number;
+          content: string;
+          created_at: string;
+          document_id: string;
+          embedding: string;
+          embedding_model: string;
+          header: string;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chunk_index: number;
+          content: string;
+          created_at?: string;
+          document_id: string;
+          embedding: string;
+          embedding_model: string;
+          header: string;
+          id?: string;
+        };
+        Update: {
+          chunk_index?: number;
+          content?: string;
+          created_at?: string;
+          document_id?: string;
+          embedding?: string;
+          embedding_model?: string;
+          header?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "chunks_document_id_fkey";
+            columns: ["document_id"];
+            isOneToOne: false;
+            referencedRelation: "documents";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       conversations: {
         Row: {
@@ -84,6 +129,51 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "conversations_bot_id_fkey";
+            columns: ["bot_id"];
+            isOneToOne: false;
+            referencedRelation: "bots";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      documents: {
+        Row: {
+          bot_id: string;
+          category: string | null;
+          created_at: string;
+          description: string | null;
+          id: string;
+          slug: string;
+          title: string;
+          type: string;
+          url: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          bot_id: string;
+          category?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          slug: string;
+          title: string;
+          type: string;
+          url?: string | null;
+        };
+        Update: {
+          bot_id?: string;
+          category?: string | null;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          slug?: string;
+          title?: string;
+          type?: string;
+          url?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "documents_bot_id_fkey";
             columns: ["bot_id"];
             isOneToOne: false;
             referencedRelation: "bots";
@@ -137,6 +227,7 @@ export type Database = {
           input_tokens: number | null;
           model: string;
           output_tokens: number | null;
+          purpose: string;
           ttft_ms: number | null;
         };
         ComputedFields: never;
@@ -152,6 +243,7 @@ export type Database = {
           input_tokens?: number | null;
           model: string;
           output_tokens?: number | null;
+          purpose?: string;
           ttft_ms?: number | null;
         };
         Update: {
@@ -166,6 +258,7 @@ export type Database = {
           input_tokens?: number | null;
           model?: string;
           output_tokens?: number | null;
+          purpose?: string;
           ttft_ms?: number | null;
         };
         Relationships: [
@@ -190,7 +283,29 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      match_chunks: {
+        Args: { p_bot_id: string; p_embedding: string; p_match_count: number };
+        Returns: {
+          content: string;
+          header: string;
+          similarity: number;
+          title: string;
+          url: string;
+        }[];
+      };
+      replace_document: {
+        Args: {
+          p_bot_id: string;
+          p_category?: string;
+          p_chunks: Json;
+          p_description?: string;
+          p_slug: string;
+          p_title: string;
+          p_type: string;
+          p_url?: string;
+        };
+        Returns: string;
+      };
     };
     Enums: {
       [_ in never]: never;

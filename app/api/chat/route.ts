@@ -9,6 +9,9 @@ import type { ModelMessage } from "ai";
 import { ERROR_CODES } from "@/lib/errors/error-codes";
 import { saveModelCall } from "@/lib/db/model-call";
 import type { ModelCallStats } from "@/lib/ai/model-call-type";
+import { rewriteQuestion } from "@/lib/ai/rewrite-question";
+import { toSafeModelError } from "@/lib/ai/error";
+import { preparePrompt } from "@/lib/rag/prepare-prompt";
 
 /**
  * POST /api/chat
@@ -165,11 +168,22 @@ export async function POST(req: Request) {
         ttft_ms: stats.ttftMs,
         duration_ms: stats.durationMs,
         answer_saved: stats.answerSaved,
+        purpose: stats.purpose,
       });
     };
+    let searchQuery = message;
+    if (messages.length > 1) {
+      try {
+        searchQuery = await rewriteQuestion(messages, handleModelCall);
+      } catch (error) {
+        console.error("[AI] Failed to rewrite question, using original:", toSafeModelError(error));
+      }
+    }
+
+    const prompt = await preparePrompt(bot, searchQuery);
 
     // Передаём сообщение и инструкции нашей AI-функции
-    const result = generateAiResponse(messages, bot.instructions, handleFinish, handleModelCall);
+    const result = generateAiResponse(messages, prompt, handleFinish, handleModelCall);
 
     // after() регистрирует фоновую работу у платформы: без него Vercel может заморозить функцию после закрытия ответа. Локально и без нагрузки работает и так, но это не гарантировано
     after(async () => {

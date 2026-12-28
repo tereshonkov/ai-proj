@@ -1,15 +1,17 @@
 import "server-only";
-import { type ModelMessage, streamText, APICallError } from "ai";
+import { type ModelMessage, streamText } from "ai";
 import { prepareContext } from "@/lib/ai/context";
 import { aiConfig } from "@/lib/ai/config";
 import type { ModelCallStats } from "@/lib/ai/model-call-type";
 import { calculateCostUsd } from "@/lib/ai/cost";
+import { toSafeModelError } from "@/lib/ai/error";
+import { SystemPrompt } from "@/lib/ai/prompt";
 
 type StreamTextResultType = ReturnType<typeof streamText>;
 
 export function generateAiResponse(
   messages: ModelMessage[],
-  instructions: string,
+  prompt: SystemPrompt,
   handleFinish: (text: string) => Promise<void>,
   handleModelCall: (stats: ModelCallStats) => Promise<void>
 ): StreamTextResultType {
@@ -30,7 +32,14 @@ export function generateAiResponse(
   return streamText({
     model,
     messages: prepared.messages,
-    instructions,
+    instructions: [
+      {
+        role: "system",
+        content: prompt.staticPart,
+        providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } },
+      },
+      { role: "system", content: prompt.dynamicPart },
+    ],
     maxOutputTokens,
     providerOptions,
     onChunk: ({ chunk }) => {
@@ -44,15 +53,18 @@ export function generateAiResponse(
         outputTokens: usage.outputTokens,
         inputTokens: usage.inputTokens,
         totalTokens: usage.totalTokens,
+        cacheReadTokens: usage.inputTokenDetails.cacheReadTokens,
+        cacheWriteTokens: usage.inputTokenDetails.cacheWriteTokens,
       };
       const stats: ModelCallStats = {
         model: model.modelId,
         finishReason: finishReason,
         inputTokens: usage.inputTokens ?? null,
         outputTokens: usage.outputTokens ?? null,
-        costUsd: calculateCostUsd(usage.inputTokens, usage.outputTokens, aiConfig.pricing),
+        costUsd: calculateCostUsd(usage, aiConfig.pricing),
         ...getTimings(),
         answerSaved: false,
+        purpose: "answer",
       };
       if (finishReason === "length") {
         console.warn("[AI] Response truncated", logs);
@@ -84,17 +96,9 @@ export function generateAiResponse(
         costUsd: null,
         ...getTimings(),
         answerSaved: false,
+        purpose: "answer",
       };
-      if (APICallError.isInstance(error)) {
-        console.error("[AI] Stream error:", {
-          statusCode: error.statusCode,
-          responseBody: error.responseBody,
-        });
-      } else if (error instanceof Error) {
-        console.error("[AI] Stream error:", error.message);
-      } else {
-        console.error("[AI] Stream error:", String(error));
-      }
+      console.error("[AI] Stream error:", toSafeModelError(error));
       try {
         await handleModelCall(stats);
       } catch (saveError) {

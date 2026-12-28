@@ -10,7 +10,10 @@
     "lint": "eslint",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
-    "prepare": "husky"
+    "prepare": "husky",
+    "ingest": "pnpm dlx tsx --env-file=.env.local --conditions=react-server scripts/ingest-content.ts e9da595c-1046-4f1e-9b9c-8c8354e6b996 content/t-mebel",
+    "eval:search": "pnpm dlx tsx --env-file=.env.local --conditions=react-server scripts/eval-search.ts e9da595c-1046-4f1e-9b9c-8c8354e6b996 evals/t-mebel/search.json",
+    "eval:answers": "pnpm dlx tsx --env-file=.env.local --conditions=react-server scripts/eval-answers.ts e9da595c-1046-4f1e-9b9c-8c8354e6b996 evals/t-mebel/answers.json"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.111",

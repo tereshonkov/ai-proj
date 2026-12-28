@@ -61,7 +61,7 @@ export function generateAiResponse(
         finishReason: finishReason,
         inputTokens: usage.inputTokens ?? null,
         outputTokens: usage.outputTokens ?? null,
-        costUsd: calculateCostUsd(usage.inputTokens, usage.outputTokens, aiConfig.pricing),
+        costUsd: calculateCostUsd(usage, aiConfig.pricing),
         ...getTimings(),
         answerSaved: false,
         purpose: "answer",

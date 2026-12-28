@@ -42,7 +42,7 @@ export async function rewriteQuestion(
       finishReason: finishReason,
       inputTokens: usage.inputTokens ?? null,
       outputTokens: usage.outputTokens ?? null,
-      costUsd: calculateCostUsd(usage.inputTokens, usage.outputTokens, aiConfig.pricing),
+      costUsd: calculateCostUsd(usage, aiConfig.pricing),
       ttftMs: null,
       durationMs: Math.round(performance.now() - startedAt),
       answerSaved: false,

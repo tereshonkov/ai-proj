@@ -5,12 +5,13 @@ import { aiConfig } from "@/lib/ai/config";
 import type { ModelCallStats } from "@/lib/ai/model-call-type";
 import { calculateCostUsd } from "@/lib/ai/cost";
 import { toSafeModelError } from "@/lib/ai/error";
+import { SystemPrompt } from "@/lib/ai/prompt";
 
 type StreamTextResultType = ReturnType<typeof streamText>;
 
 export function generateAiResponse(
   messages: ModelMessage[],
-  instructions: string,
+  prompt: SystemPrompt,
   handleFinish: (text: string) => Promise<void>,
   handleModelCall: (stats: ModelCallStats) => Promise<void>
 ): StreamTextResultType {
@@ -31,7 +32,14 @@ export function generateAiResponse(
   return streamText({
     model,
     messages: prepared.messages,
-    instructions,
+    instructions: [
+      {
+        role: "system",
+        content: prompt.staticPart,
+        providerOptions: { anthropic: { cacheControl: { type: "ephemeral" } } },
+      },
+      { role: "system", content: prompt.dynamicPart },
+    ],
     maxOutputTokens,
     providerOptions,
     onChunk: ({ chunk }) => {
@@ -45,6 +53,8 @@ export function generateAiResponse(
         outputTokens: usage.outputTokens,
         inputTokens: usage.inputTokens,
         totalTokens: usage.totalTokens,
+        cacheReadTokens: usage.inputTokenDetails.cacheReadTokens,
+        cacheWriteTokens: usage.inputTokenDetails.cacheWriteTokens,
       };
       const stats: ModelCallStats = {
         model: model.modelId,

@@ -1,5 +1,5 @@
 export type PromptChunk = { title: string; header: string; content: string; url: string | null };
-
+export type SystemPrompt = { staticPart: string; dynamicPart: string };
 const RAG_RULES = `## Правила ответа
 - Отвечай только на основе разделов «Карточка фактов компании» и «Найденные фрагменты». Не добавляй ничего из своих общих знаний о товарах, услугах, ценах и сроках.
 - Если карточка и фрагменты противоречат друг другу, верна карточка.
@@ -18,15 +18,16 @@ export function buildSystemPrompt({
   instructions: string;
   facts: string | null;
   chunks: PromptChunk[];
-}): string {
+}): SystemPrompt {
   const parts = [instructions];
+  let dynamicPart: string = "";
   if (facts !== null) {
     parts.push(`## Карточка фактов компании\n${facts}`);
   }
   parts.push(RAG_RULES);
   if (chunks.length === 0) {
-    parts.push(`## Найденные фрагменты
-По этому вопросу в материалах компании ничего не найдено.`);
+    dynamicPart = `## Найденные фрагменты
+По этому вопросу в материалах компании ничего не найдено.`;
   } else {
     const text = chunks
       .map(
@@ -38,7 +39,10 @@ export function buildSystemPrompt({
       )
       .join("\n\n");
 
-    parts.push(`## Найденные фрагменты\n${text}`);
+    dynamicPart = `## Найденные фрагменты\n${text}`;
   }
-  return parts.join("\n\n");
+  return {
+    staticPart: parts.join("\n\n"),
+    dynamicPart,
+  };
 }
